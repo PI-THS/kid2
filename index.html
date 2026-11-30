@@ -2,8 +2,8 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="3">
-<meta name="game-size" content="000014601542">
+<meta name="game-version" content="4">
+<meta name="game-size" content="000014606200">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -221,7 +221,8 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 // ver2（2026-11-30）迴轉壽司變返數字壽司（每碟一個數，揀兩碟加埋等於題目，餵落河馬個口＝一分；河馬大出走 ver8）
 // ver3（2026-11-30）廣東話旁白：封面歡迎、逐款遊戲讀出嚟（讀到邊款，嗰張卡就跳）、撳卡讀遊戲名、返封面再問；撳河馬公仔再講一次；
 //   星球探險封面都有旁白；遊戲用封面嗰個語音（iPad 撳卡嗰下叫醒咗，一入遊戲即刻有聲；河馬大出走 ver9）
-const VERSION=3;
+// ver4（2026-11-30）迴轉壽司分關：每十題過一關，每關數字大啲，最大二十（河馬大出走 ver10）
+const VERSION=4;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const URLP=new URLSearchParams(location.search);
@@ -3069,8 +3070,8 @@ setTimeout(coverSay,HUB?200:900);
 <head>
 <meta charset="utf-8">
 <script>window.HUB=(function(){try{var c=window.parent!==window&&parent.HUBCFG;return c?JSON.parse(JSON.stringify(c)):null;}catch(e){return null;}})();if(window.HUB){var d=document.documentElement;d.classList.add("hub");d.style.setProperty("--ldt",JSON.stringify(window.HUB.title||""));}~1script>
-<meta name="game-version" content="9">
-<meta name="game-size" content="000013850115">
+<meta name="game-version" content="10">
+<meta name="game-size" content="000013854647">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3278,14 +3279,25 @@ html.hub .ld{font-size:0}html.hub .ld::before{content:var(--ldt,'');font-size:34
   border-radius:40px;background:var(--card);box-shadow:0 6px 18px rgba(20,30,50,.22);pointer-events:none;color:#1f2f5c;font:900 22px/1 "Avenir Next","Helvetica Neue",Arial,sans-serif}
 #numTop .nm{background:#1f2f5c;color:#fff;border-radius:30px;padding:9px 14px 8px;font:900 17px/1 "Hiragino Sans","PingFang HK",sans-serif;letter-spacing:.12em}
 #numTop .ns{display:flex;align-items:center;gap:5px}
-#numTop .ns b{min-width:1.2em;text-align:left}
+#numTop .ns b{min-width:1.2em;text-align:right}
+#numTop .ns small{font-size:.62em;opacity:.5;margin-left:1px;align-self:flex-end;padding-bottom:1px}
+/* ver10 過關：中間一張卡「過關！第幾關」 */
+#numUp{position:fixed;inset:0;z-index:23;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#numUp .nu{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px 48px 22px;border-radius:36px;background:#fffdf8;
+  box-shadow:0 0 0 9px var(--sun),0 16px 44px rgba(20,30,50,.34);animation:nuIn .62s cubic-bezier(.2,1.6,.4,1) both}
+#numUp .nu b{font:900 66px/1 "Hiragino Sans","PingFang HK",sans-serif;color:#e63946;letter-spacing:.06em;margin-right:-.06em}
+#numUp .nu span{font:900 30px/1 "Hiragino Sans","PingFang HK",sans-serif;color:#1f2f5c;letter-spacing:.14em;margin-right:-.14em}
+#numUp.out .nu{animation:nuOut .4s ease-in both}
+@keyframes nuIn{0%{transform:scale(.3) rotate(-9deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes nuOut{to{transform:scale(.6);opacity:0}}
 #numTop.pop{animation:ntpop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes ntpop{0%{transform:translateX(-50%) scale(.75)}100%{transform:translateX(-50%) scale(1)}}
 .numFly{position:fixed;z-index:22;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #fff;box-sizing:border-box;box-shadow:0 3px 10px rgba(0,0,0,.3);
   color:#fff;font:900 24px/40px "Avenir Next","Helvetica Neue",Arial,sans-serif;text-align:center;pointer-events:none;
   transition:transform .48s cubic-bezier(.3,.75,.35,1),opacity .14s ease-in .4s}
 .numFly.star{background:none;border:0;box-shadow:none;font-size:36px;line-height:46px}
-@media (max-height:520px),(max-width:560px){#numTop{top:calc(10px + var(--safe-t));font-size:18px;gap:8px}#numTop .nm{font-size:14px;padding:7px 10px 6px}}
+@media (max-height:520px),(max-width:560px){#numTop{top:calc(10px + var(--safe-t));font-size:18px;gap:8px}#numTop .nm{font-size:14px;padding:7px 10px 6px}
+  #numUp .nu{padding:16px 32px 15px;gap:7px}#numUp .nu b{font-size:46px}#numUp .nu span{font-size:21px}}
 
 
 /* ver6 暖色暗角：疊喺 3D 畫面上面（喺所有按鈕下面），唔阻手 */
@@ -3590,9 +3602,10 @@ html.hub .ld{font-size:0}html.hub .ld::before{content:var(--ldt,'');font-size:34
   <button id="findBtn" class="hb hidden" aria-label="搵河馬"><svg class="ic"><use href="#i-hippo"/>~1svg>~1button>
 ~1div>
 
-~2 ver5 數字壽司（壽司朗入面）：題目泡泡（畫布，跟住河馬）、上面舖名同分數 -->
+~2 ver5 數字壽司（壽司朗入面）：題目泡泡（畫布，跟住河馬）、上面關卡同分數（ver10：第幾關 ⭐幾/10）、過關大字 -->
 <canvas id="numCv" class="hidden" data-snap aria-hidden="true">~1canvas>
-<div id="numTop" class="hidden" aria-label="分數"><span class="nm">壽司朗~1span><span class="ns">⭐<b id="numPts">0~1b>~1span>~1div>
+<div id="numTop" class="hidden" aria-label="關卡同分數"><span class="nm" id="numLv">第一關~1span><span class="ns">⭐<b id="numPts">0~1b><small>/10~1small>~1span>~1div>
+<div id="numUp" class="hidden" aria-live="polite"><div class="nu"><b>過關！~1b><span id="numUpLv">第二關~1span>~1div>~1div>
 
 ~2 ver4 小地圖：左上角；撳一下放大，放大咗撳邊度河馬就行去邊度 -->
 <div id="mmap" class="hidden" role="button" aria-label="地圖"><canvas id="mmCv">~1canvas>~1div>
@@ -3719,7 +3732,8 @@ function say(text,lang='zh-HK',{rate=.95,pitch=1.1,force=false}={}){if(!SAY_ON)r
 // ver7（2026-11-30）可以放入「河馬星球」合輯：合輯封面揀「城市／換衫／迴轉壽司」就喺 iframe 開呢個遊戲（window.HUB），冇自己主頁，主頁掣返合輯封面（src/hub.js）
 // ver8（2026-11-30）迴轉壽司一入就係數字壽司（之前淨係壽司朗入面先有；主頁同河馬星球合輯入嚟係冇數字嘅）；iPad 第一句冇聲嘅話，第一下撳畫面補讀
 // ver9（2026-11-30）放喺河馬星球合輯入面，就用合輯封面嗰個語音：iPad 撳封面張卡嗰下已經叫醒咗，一入迴轉壽司即刻讀題；封面讀遊戲名唔會俾遊戲剪走
-const VERSION=9;
+// ver10（2026-11-30）數字壽司分關：每十題過一關（大字「過關！」、彩紙、旁白），每關數字大啲（2～5 → … → 16～20），最大二十；題目大過十用兩組十格
+const VERSION=10;
 const SKEY='hippoTokyo.v1';
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const TOUCH=IOS||('ontouchstart' in window);
@@ -10307,20 +10321,29 @@ function sushiExit(){if(SUSHI.in<0||TOY.busy||G.screen!=='play')return false;con
 function sushiHud(on){const b=$('#homeBtn');if(!b)return;const u=b.querySelector('use');if(u)u.setAttribute('href',on?'#i-exit':'#i-home');b.setAttribute('aria-label',on?'出去':'主頁');}
 
 /* ======================= 數字壽司（dine.js 個場景；ver8 起迴轉壽司一入就玩：壽司朗、主頁、河馬星球合輯都係） ======================= */
-// 題目：河馬隔籬一個泡泡——上面一個大圓（要嘅數），下面兩格（兩碟壽司），再下面十格圓點
+// 題目：河馬隔籬一個泡泡——上面一個大圓（要嘅數），下面兩格（兩碟壽司），再下面十格圓點（題目大過十就兩組十格）
 // 餵第一碟：要細過題目個數；餵第二碟：兩碟加埋要啱啱好；啱晒＝一分（SAVE.sushiPts，下次再嚟繼續儲）
+// ver10：每十題（十分）過一關，每關題目個數大啲，最大二十（NUM_LV）；過關有大字「過關！」、彩紙、旁白；上面個牌寫「第幾關 ⭐幾/10」
 // 輸送帶上面一定搵到答案：開新題會將啲碟翻過新數字，餵咗第一碟之後會多出啲「啱數」嘅碟；撳平板叫新幹線＝送嚟一碟啱數嘅特別甜品
-const NUM={on:false,gen:0,T:0,a:0,b:0,st:'off',prev:0,since:0,last:0,first:true,chk:0,pop:1,fa:1,fb:1,bad:null,win:0,
-  cv:null,x:null,top:null,ptsEl:null,s:0,bw:0,bh:0,M:0,dpr:1,L:-1,Tp:-1,mx:0,my:0,mat:[],fh:{},dirty:true};
-const NCOL=['#8a8a8a','#e63946','#f77f00','#e0a100','#2a9d3f','#0096b8','#3a5bd9','#8e44ad','#e8559a','#8d5a35'];
-const ZH=n=>n<=10?'零一二三四五六七八九十'[n]:n<20?'十'+'零一二三四五六七八九'[n-10]:'二十';
+const NUM={on:false,gen:0,T:0,a:0,b:0,st:'off',prev:0,since:0,last:0,chk:0,pop:1,fa:1,fb:1,bad:null,win:0,
+  cv:null,x:null,top:null,ptsEl:null,lvEl:null,up:null,upLv:null,upT:0,s:0,bw:0,bh:0,M:0,dpr:1,L:-1,Tp:-1,mx:0,my:0,mat:[],fh:{},dirty:true};
+// 每個數一隻色；十以上用個位數嗰隻色嘅深色版，二十係深藍
+const NCOL=['#8a8a8a','#e63946','#f77f00','#e0a100','#2a9d3f','#0096b8','#3a5bd9','#8e44ad','#e8559a','#8d5a35',
+  '#5b6b8c','#b5172a','#c45f00','#a87900','#1d7a31','#00728c','#2a44b0','#6c2f8a','#b83a78','#6b4226','#1f2f5c'];
+// 數字讀法（加錯可以去到三十幾）：十、十三、二十、二十七
+const ZD='零一二三四五六七八九';
+const ZH=n=>n<10?ZD[n]:n===10?'十':n<20?'十'+ZD[n-10]:n<100?ZD[Math.floor(n/10)]+'十'+(n%10?ZD[n%10]:''):String(n);
+// 關卡：每十分過一關；每關題目個數嘅範圍（第八關去到二十，之後一直係 16～20）
+const NUM_LV=[[2,5],[4,8],[6,10],[8,12],[10,14],[12,16],[14,18],[16,20]],NUM_PER=10;
+const numLv=()=>Math.floor((SAVE.sushiPts||0)/NUM_PER)+1;
+const numRange=lv=>NUM_LV[Math.min(lv,NUM_LV.length)-1];
 
 /* ---------- 數字牌（插喺壽司上面嘅牙籤旗；永遠向住鏡頭） ---------- */
 function numMat(n){if(NUM.mat[n])return NUM.mat[n];const W=128,H=176,[c,x]=cv(W,H);
   x.fillStyle='#d8b98a';x.fillRect(W/2-4,100,8,H-100);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(W/2+1,100,3,H-100);
   x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=8;x.shadowOffsetY=3;x.fillStyle='#fff';x.beginPath();x.arc(W/2,62,58,0,TAU);x.fill();x.shadowColor='transparent';
   x.fillStyle=NCOL[n];x.beginPath();x.arc(W/2,62,50,0,TAU);x.fill();
-  x.font=`900 74px ${NUMF}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=8;x.lineJoin='round';x.strokeStyle='rgba(0,0,0,.25)';x.strokeText(String(n),W/2,66);x.fillStyle='#fff';x.fillText(String(n),W/2,66);
+  x.font=`900 ${n>=10?56:74}px ${NUMF}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=8;x.lineJoin='round';x.strokeStyle='rgba(0,0,0,.25)';x.strokeText(String(n),W/2,66);x.fillStyle='#fff';x.fillText(String(n),W/2,66);
   return NUM.mat[n]=new THREE.SpriteMaterial({map:T(c),transparent:true,depthWrite:false});}
 // 每款嘢食幾高（數字牌插喺頂）
 function numTop(o){const k=o.food;if(NUM.fh[k]!==undefined)return NUM.fh[k];o.g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o.fm);
@@ -10333,24 +10356,28 @@ function numTag(o,n,flip){if(!o||o.kind!=='food')return;o.num=n;const m=numMat(n
 function numUntag(o){if(o&&o.tag){if(o.tag.parent)o.tag.parent.remove(o.tag);o.tag=null;}if(o)delete o.num;}
 
 /* ---------- 出題 ---------- */
-function numStart(){const N=NUM;numDom();N.on=true;N.gen++;N.first=true;N.prev=0;N.bad=null;N.win=0;N.L=-1;N.dirty=true;
-  N.top.classList.remove('hidden');N.cv.classList.remove('hidden');N.ptsEl.textContent=SAVE.sushiPts||0;
-  N.T=0;numNew();}
+function numStart(){const N=NUM;numDom();N.on=true;N.gen++;N.prev=0;N.bad=null;N.win=0;N.L=-1;N.dirty=true;
+  N.top.classList.remove('hidden');N.cv.classList.remove('hidden');numPill();
+  N.T=0;numNew('start');}
 function numStop(){const N=NUM;if(!N.on)return;N.on=false;N.gen++;N.st='off';
   for(const o of DINE.items)if(o.kind==='food')numUntag(o);
+  if(N.up){clearTimeout(N.upT);N.up.classList.add('hidden');}
   if(N.top)N.top.classList.add('hidden');if(N.cv)N.cv.classList.add('hidden');QB.stopSpeech();}
-function numDom(){const N=NUM;if(N.cv)return;N.cv=$('#numCv');N.x=N.cv.getContext('2d');N.top=$('#numTop');N.ptsEl=$('#numPts');}
-// 新題目：越玩分越多，個數越大（2～5 → 3～8 → 5～10）
-function numNew(){const N=NUM,p=SAVE.sushiPts||0,[lo,hi]=p<4?[2,5]:p<12?[3,8]:[5,10];let tg;do tg=randi(lo,hi);while(tg===N.prev&&hi>lo);
+function numDom(){const N=NUM;if(N.cv)return;N.cv=$('#numCv');N.x=N.cv.getContext('2d');N.top=$('#numTop');N.ptsEl=$('#numPts');N.lvEl=$('#numLv');N.up=$('#numUp');N.upLv=$('#numUpLv');}
+// 上面個牌：第幾關、呢關答啱咗幾多題（夠十題過關）
+function numPill(){const N=NUM;if(N.lvEl)N.lvEl.textContent=`第${ZH(numLv())}關`;N.ptsEl.textContent=(SAVE.sushiPts||0)%NUM_PER;}
+// 新題目：個數由而家嗰關話事（NUM_LV）
+//   intro：'start'＝啱啱入嚟（講埋第幾關）；'level'＝啱啱過關（講返成句）；冇＝淨係讀個數
+function numNew(intro){const N=NUM,lv=numLv(),[lo,hi]=numRange(lv);let tg;do tg=randi(lo,hi);while(tg===N.prev&&hi>lo);
   N.prev=tg;N.T=tg;N.a=0;N.b=0;N.st='ask';N.since=0;N.bad=null;N.win=0;N.pop=0;N.fa=1;N.fb=1;N.chk=2.5;N.dirty=true;
   for(const o of DINE.items)if(o.kind==='food'&&o.state!=='eat'&&o.state!=='drag')numTag(o,numNext(),!!o.tag);
   numEnsure();
-  const txt=N.first?`揾兩碟壽司，加埋係${ZH(tg)}`:ZH(tg),g=N.gen;N.first=false;QB.stopSpeech();play('ding',null,.6);
+  const ask=`揾兩碟壽司，加埋係${ZH(tg)}`,txt=intro==='start'?`第${ZH(lv)}關！${ask}`:intro==='level'?ask:ZH(tg),g=N.gen;QB.stopSpeech();play('ding',null,.6);
   later(.45,()=>{if(N.on&&N.gen===g&&N.T===tg&&N.st==='ask')QB.say(txt);});}
-// 下一碟嘅數字：多數有用；揀咗第一碟之後，每三碟最少有一碟係「啱數」
-function numNext(){const N=NUM,tg=N.T;if(!tg)return randi(1,9);let n;
-  if(N.a&&N.st==='ask'){const need=tg-N.a;N.since++;if(N.since>=3||Math.random()<.3){n=need;N.since=0;}else n=Math.random()<.65?randi(1,Math.max(1,tg-1)):randi(1,9);}
-  else n=Math.random()<.8?randi(1,Math.max(1,tg-1)):randi(1,9);
+// 下一碟嘅數字：多數有用；揀咗第一碟之後，每三碟最少有一碟係「啱數」；間中有碟大過題目（考吓「太大喇」），最大二十
+function numNext(){const N=NUM,tg=N.T;if(!tg)return randi(1,9);let n;const any=()=>randi(1,Math.min(20,tg+3));
+  if(N.a&&N.st==='ask'){const need=tg-N.a;N.since++;if(N.since>=3||Math.random()<.3){n=need;N.since=0;}else n=Math.random()<.65?randi(1,Math.max(1,tg-1)):any();}
+  else n=Math.random()<.8?randi(1,Math.max(1,tg-1)):any();
   if(n===N.last&&Math.random()<.5)n=randi(1,Math.max(1,tg-1));N.last=n;return n;}
 // 新幹線（撳平板）送嚟嘅：一定係用得着嘅數
 function numHelp(){const N=NUM;return N.a?N.T-N.a:randi(1,Math.max(1,N.T-1));}
@@ -10381,15 +10408,26 @@ function numBad(o,dr,kind){const N=NUM,P=DINE.P,n=o.num;N.bad={kind,n,t:2.0};N.d
   if(!pupBusy(P,.5))pupOne(P,'shake');play('huff',null,.8);later(.12,()=>play('wrong',null,.45));
   QB.stopSpeech();QB.say(kind==='sum'?`${ZH(N.a)}加${ZH(n)}係${ZH(N.a+n)}`:n===N.T?'要兩碟加埋㗎':`${ZH(n)}太大喇`);
   backHome(o,dr);}
-// 第二碟食完：一分！星星飛上去，隔兩秒出新題
+// 第二碟食完：一分！星星飛上去，隔兩秒出新題；夠十分就過關
 function numWin(g){const N=NUM;if(!N.on||N.gen!==g)return;const P=DINE.P;N.st='win';N.win=0;N.dirty=true;
   SAVE.sushiPts=(SAVE.sushiPts||0)+1;writeSave();
+  const up=SAVE.sushiPts%NUM_PER===0,lv=numLv();          // up：啱啱過關（lv 係新嗰關）
   play('fanfare',null,.9);later(.3,()=>play('cheer',null,.5));pupOne(P,'happy');later(.2,()=>play('giggle',null,.8));
   const hp=pupPt(P,0,1.75,.95);emit('confetti',hp,46,{spread:.6,vr:2.4,v:{x:0,y:2.6,z:0}});emit('star',hp,10,{spread:.5,vr:1.4});
   const c=numSlotXY('t'),r=N.ptsEl.getBoundingClientRect();numFly(0,c.x,c.y,r.left+r.width/2,r.top+r.height/2,'star','⭐');
-  later(.55,()=>{if(N.gen!==g)return;N.ptsEl.textContent=SAVE.sushiPts;N.top.classList.remove('pop');void N.top.offsetWidth;N.top.classList.add('pop');play('coin',null,.6);});
-  QB.stopSpeech();QB.say(`${ZH(N.a)}加${ZH(N.b)}等於${ZH(N.T)}`);
-  later(2.8,()=>{if(N.on&&N.gen===g&&N.st==='win')numNew();});}
+  later(.55,()=>{if(N.gen!==g)return;N.ptsEl.textContent=up?NUM_PER:SAVE.sushiPts%NUM_PER;N.top.classList.remove('pop');void N.top.offsetWidth;N.top.classList.add('pop');play('coin',null,.6);});
+  QB.stopSpeech();const eq=QB.say(`${ZH(N.a)}加${ZH(N.b)}等於${ZH(N.T)}`);
+  if(!up){later(2.8,()=>{if(N.on&&N.gen===g&&N.st==='win')numNew();});return;}
+  // 過關：大字「過關！」、彩紙、旁白；講完先出新一關嘅第一題
+  const top=NUM_LV.length,line=`好叻呀！過咗第${ZH(lv-1)}關！`+(lv<top?`第${ZH(lv)}關，數字大啲喇！`:lv===top?`第${ZH(lv)}關，數字去到二十喇！`:`繼續挑戰第${ZH(lv)}關！`);
+  const ok=()=>N.on&&N.gen===g&&N.st==='win',wait=s=>new Promise(r=>later(s,r));
+  wait(1.4).then(()=>{if(ok())numLvUp(lv);});
+  Promise.all([eq.then(()=>ok()?QB.say(line):null),wait(4.4)]).then(()=>{if(ok())later(.3,()=>{if(ok())numNew('level');});});}
+// 過關：中間出大字「過關！第幾關」、成個畫面彩紙、河馬開心；上面個牌轉做新一關（⭐0/10）
+function numLvUp(lv){const N=NUM;numPill();N.top.classList.remove('pop');void N.top.offsetWidth;N.top.classList.add('pop');
+  try{QB.confetti(90);}catch(e){}play('fanfare',null,1);later(.25,()=>play('cheer',null,.7));pupOne(DINE.P,'happy');
+  const el=N.up;if(!el)return;N.upLv.textContent=`第${ZH(lv)}關`;clearTimeout(N.upT);el.classList.remove('hidden','out');
+  N.upT=setTimeout(()=>{el.classList.add('out');N.upT=setTimeout(()=>el.classList.add('hidden'),400);},2700);}
 // 數字飛去題目板（DOM 小圓）
 function numFly(n,fx,fy,tx,ty,cls,html){const d=document.createElement('div');d.className='numFly'+(cls?' '+cls:'');if(n)d.style.background=NCOL[n];d.textContent=html||String(n);
   d.style.left=fx+'px';d.style.top=fy+'px';document.body.appendChild(d);
@@ -10434,26 +10472,27 @@ function numDraw(){const N=NUM,x=N.x,s=N.s,bw=N.bw,bh=N.bh,M=N.M;N.dirty=false;
   {const k=easeOB(N.pop),r=NB.tR*s*Math.max(.05,k),win=N.st==='win';
     if(win){const g=.5+.5*Math.sin(N.win*7);x.fillStyle=`rgba(42,157,63,${.18+.14*g})`;x.beginPath();x.arc(tc.x,tc.y,r+9*s,0,TAU);x.fill();}
     x.fillStyle=win?GRN:IND;x.beginPath();x.arc(tc.x+(bad&&bad.kind==='big'?sh*.6:0),tc.y,r,0,TAU);x.fill();x.lineWidth=3.5*s;x.strokeStyle='#fff';x.stroke();
-    x.fillStyle='#fff';x.font=`900 ${44*s*k}px ${NUMF}`;x.fillText(String(N.T),tc.x+(bad&&bad.kind==='big'?sh*.6:0),tc.y+2*s);
+    x.fillStyle='#fff';x.font=`900 ${(N.T>=10?40:44)*s*k}px ${NUMF}`;x.fillText(String(N.T),tc.x+(bad&&bad.kind==='big'?sh*.6:0),tc.y+2*s);
     if(win){const bx=tc.x+r*.78,by=tc.y-r*.72;x.fillStyle='#fff';x.beginPath();x.arc(bx,by,13*s,0,TAU);x.fill();x.strokeStyle=GRN;x.lineWidth=4*s;x.beginPath();x.moveTo(bx-6*s,by);x.lineTo(bx-1.5*s,by+5*s);x.lineTo(bx+7*s,by-5*s);x.stroke();}}
   // 兩格
   const slot=(p,n,k,isBad)=>{const r=NB.sR*s;
     if(isBad){const X=p.x+sh;x.fillStyle='#fff0f0';x.beginPath();x.arc(X,p.y,r,0,TAU);x.fill();x.lineWidth=4*s;x.strokeStyle=RED;x.stroke();
-      x.fillStyle=RED;x.font=`900 ${32*s}px ${NUMF}`;x.fillText(String(n),X,p.y+2*s);
+      x.fillStyle=RED;x.font=`900 ${(n>=10?27:32)*s}px ${NUMF}`;x.fillText(String(n),X,p.y+2*s);
       const bx=X+r*.78,by=p.y-r*.78;x.fillStyle=RED;x.beginPath();x.arc(bx,by,11*s,0,TAU);x.fill();x.strokeStyle='#fff';x.lineWidth=3.2*s;x.beginPath();x.moveTo(bx-4.5*s,by-4.5*s);x.lineTo(bx+4.5*s,by+4.5*s);x.moveTo(bx+4.5*s,by-4.5*s);x.lineTo(bx-4.5*s,by+4.5*s);x.stroke();return;}
     if(!n||k<=0){x.fillStyle='rgba(31,47,92,.05)';x.beginPath();x.arc(p.x,p.y,r,0,TAU);x.fill();x.setLineDash([6*s,5*s]);x.lineWidth=3.5*s;x.strokeStyle=GRY;x.stroke();x.setLineDash([]);
       x.fillStyle=GRY;x.font=`900 ${28*s}px ${NUMF}`;x.fillText('?',p.x,p.y+2*s);return;}
     const q=easeOB(Math.min(1,k));x.fillStyle=NCOL[n];x.beginPath();x.arc(p.x,p.y,r*q,0,TAU);x.fill();x.lineWidth=3.5*s;x.strokeStyle='#fff';x.stroke();
-    x.fillStyle='#fff';x.font=`900 ${34*s*q}px ${NUMF}`;x.fillText(String(n),p.x,p.y+2*s);};
+    x.fillStyle='#fff';x.font=`900 ${(n>=10?28:34)*s*q}px ${NUMF}`;x.fillText(String(n),p.x,p.y+2*s);};
   if(bad&&bad.kind==='big')slot(sa,bad.n,1,true);else slot(sa,N.a,N.fa,false);
   if(bad&&bad.kind==='sum')slot(sb,bad.n,1,true);else slot(sb,N.b,N.fb,false);
-  // 十格圓點（啱數＝題目個數；第一碟、第二碟用佢哋嘅顏色；未夠嘅係空圈）；答錯嗰陣換做一條算式
+  // 十格圓點（啱數＝題目個數；第一碟、第二碟用佢哋嘅顏色；未夠嘅係空圈）；題目大過十就左右兩組十格（細粒少少）；答錯嗰陣換做一條算式
   if(bad&&bad.kind==='sum'){x.fillStyle=RED;x.font=`900 ${23*s}px ${NUMF}`;x.fillText(`${N.a} + ${bad.n} = ${N.a+bad.n}`,cx,(NB.dY+9)*s);}
-  else{const a=N.fa>0?N.a:0,b=N.fb>0?N.b:0,x0=cx-2*NB.dC*s,y0=NB.dY*s,dr=NB.dR*s;
-    for(let i=0;i<10;i++){const px=x0+(i%5)*NB.dC*s,py=y0+Math.floor(i/5)*NB.dC*s;x.beginPath();x.arc(px,py,dr,0,TAU);
+  else{const a=N.fa>0?N.a:0,b=N.fb>0?N.b:0,y0=NB.dY*s,two=N.T>10,cnt=two?20:10,dc=(two?17:NB.dC)*s,dr=(two?6.5:NB.dR)*s,
+      gap=16*s,fw=4*dc+2*dr,x0=two?cx-(2*fw+gap)/2+dr:cx-2*dc;
+    for(let i=0;i<cnt;i++){const j=i%10,px=x0+Math.floor(i/10)*(fw+gap)+(j%5)*dc,py=y0+Math.floor(j/5)*dc;x.beginPath();x.arc(px,py,dr,0,TAU);
       if(i>=N.T){x.fillStyle='#eef0f5';x.fill();continue;}
       if(i<a){x.fillStyle=NCOL[a];x.fill();}else if(i<a+b){x.fillStyle=NCOL[b];x.fill();}
-      else{x.fillStyle='#fff';x.fill();x.lineWidth=2.6*s;x.strokeStyle=N.st==='win'?GRN:'#9aa4bd';x.stroke();}}}}
+      else{x.fillStyle='#fff';x.fill();x.lineWidth=(two?2.3:2.6)*s;x.strokeStyle=N.st==='win'?GRN:'#9aa4bd';x.stroke();}}}}
 
 /* ======================= 小地圖（ver4）：左上角一個圓形地圖，跟住鏡頭方向轉（地圖上面＝畫面前面） ======================= */
 // 地圖底圖（路、草地、河、建築物）開機時用 MAPF 畫一次；之後每格只係轉、移、再加地標、西瓜、火車同河馬
@@ -10778,7 +10817,7 @@ function loop(){const now=performance.now();let dt=(now-FRM.last)/1000;FRM.last=
   FRM.fpsT+=dt;FRM.fpsN++;if(FRM.fpsT>=1){FRM.fps=FRM.fpsN/FRM.fpsT;FRM.fpsT=0;FRM.fpsN=0;if(DEBUG)document.title='河馬 '+FRM.fps.toFixed(0)+'fps '+renderer.info.render.calls+'dc';}}
 
 // 測試用（平時都掛住，唔影響玩）
-window.HIPPO_DBG={THREE,SUSHI,NUM,numTag,sushiWallTap,sushiGo,sushiEnter,sushiExit,numNew,numDrop,numEnsure,
+window.HIPPO_DBG={THREE,SUSHI,NUM,numTag,sushiWallTap,sushiGo,sushiEnter,sushiExit,numNew,numDrop,numEnsure,numLv,numRange,numPill,numLvUp,ZH,NUM_LV,
   numFeed:n=>{const D=DINE;const o=D.items.find(o=>o.kind==='food'&&o.num===n&&(o.state==='belt'||o.state==='counter'));if(!o)return 'none';const s=toScreen(o.g.getWorldPosition(new THREE.Vector3()));
     dineGrab(o,s.x,s.y);const m=toScreen(D.P.mouth.getWorldPosition(new THREE.Vector3()));D.drag.sx=m.x;D.drag.sy=m.y;D.drag.near=true;dineDrop(m.x,m.y);return o.state;},
   APP,appUpdate,appRemote,appPanel,appInstall,appToast,MM,mmOpen,mmTap,SF,MSPOT,BOOST,hipBoost,melonWin,vendorAct,PEDS,SBY,PXC,RIDE,STA,rideStart,FRUIT,fruitShake,MELON,melonStart,melonAbort,QB,SAVE:()=>SAVE,G,INP,INST,HIPPO,ITEMS,SPOT,KP,CARS,VEH,HYD,TRAIN,TRK,KON,SIG,RIVER,renderer,scene,camera,CAM,FRM,TPL,NAV,NAVP,DRAG,TCH,LEAD,FOOD,OUTFIT,WEAR,DRESS,DINE,TOYS,FOODS,PS,UI,
