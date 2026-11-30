@@ -2,8 +2,8 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="2">
-<meta name="game-size" content="000014591450">
+<meta name="game-version" content="3">
+<meta name="game-size" content="000014601542">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -56,9 +56,12 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 .ground::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:.55;
   background:radial-gradient(circle,#fff6 0 2px,transparent 3px) 0 0/46px 46px,radial-gradient(circle,#ffd6e6aa 0 2.5px,transparent 3.5px) 23px 19px/58px 52px}
 /* 河馬公仔企喺星球正頂（圖嘅腳喺 87% 高度） */
-.mascot{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--gh) - var(--mh)*.16);height:var(--mh);pointer-events:none;z-index:1;
+.mascot{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--gh) - var(--mh)*.16);height:var(--mh);z-index:1;cursor:pointer;
   filter:drop-shadow(0 10px 16px rgba(40,60,40,.3));animation:mascot 3.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes mascot{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-6px)}}
+/* 旁白講緊嘢：河馬公仔彈吓彈吓（撳佢會再講一次） */
+.mascot.talk{animation:mascotTalk .52s ease-in-out infinite}
+@keyframes mascotTalk{0%,100%{transform:rotate(-1.5deg) scale(1,1)}50%{transform:rotate(1.5deg) scale(1.035,.965) translateY(-5px)}}
 
 /* ---------- 標題 ---------- */
 .logo{margin:0;display:flex;flex-direction:column;align-items:center;line-height:1;z-index:2;filter:drop-shadow(0 6px 14px rgba(20,30,60,.22));
@@ -84,6 +87,12 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 .card .ring{position:absolute;inset:0;border-radius:50%;border:min(1.1vw,10px) solid rgba(255,255,255,.55);border-top-color:var(--sun);opacity:0;pointer-events:none}
 .card.wait .ring{opacity:1;animation:spin .8s linear infinite}
 .card.go .pic{animation:go .34s ease-in forwards}
+/* 旁白讀到呢款遊戲：張卡跳高、圍一圈黃色光 */
+.card.talk .pic{animation:talkPic .8s ease-in-out infinite;
+  box-shadow:0 0 0 min(1.2vw,1.4vh,9px) #fff,0 0 0 min(2.1vw,2.4vh,16px) var(--sun),0 22px 38px rgba(30,40,80,.36)}
+.card.talk b{animation:talkB .8s ease-in-out infinite}
+@keyframes talkPic{0%,100%{transform:translateY(-8px) scale(1.07)}50%{transform:translateY(-16px) scale(1.11)}}
+@keyframes talkB{0%,100%{transform:scale(1.04)}50%{transform:scale(1.12)}}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
 @keyframes cardIn{from{transform:scale(.3) translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes go{to{transform:scale(1.22);opacity:.3}}
@@ -210,7 +219,9 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 // 版本號：每次更新加 1（顯示喺封面右下角）
 // ver1（2026-11-30）第一版合輯：「河馬大出走」三款玩具搬埋嚟；封面揀遊戲、加到主螢幕、更新；新河馬星球主螢幕圖示；星球探險唔再等 Google 字型先開機
 // ver2（2026-11-30）迴轉壽司變返數字壽司（每碟一個數，揀兩碟加埋等於題目，餵落河馬個口＝一分；河馬大出走 ver8）
-const VERSION=2;
+// ver3（2026-11-30）廣東話旁白：封面歡迎、逐款遊戲讀出嚟（讀到邊款，嗰張卡就跳）、撳卡讀遊戲名、返封面再問；撳河馬公仔再講一次；
+//   星球探險封面都有旁白；遊戲用封面嗰個語音（iPad 撳卡嗰下叫醒咗，一入遊戲即刻有聲；河馬大出走 ver9）
+const VERSION=3;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const URLP=new URLSearchParams(location.search);
@@ -228,6 +239,53 @@ const SFX={pop(){tone(420,900,0,.14,.16);},ding(){tone(1320,0,0,.5,.09);tone(198
   sparkle(){[1046,1318,1568,2093].forEach((f,i)=>tone(f,0,i*.07,.35,.07));}};
 function play(n){try{if(SFX[n])SFX[n]();}catch(e){}}
 
+/* ---------- 廣東話旁白：封面歡迎、讀出四款遊戲、撳卡讀遊戲名、返封面再問 ---------- */
+// iPad／iPhone（同 Chrome）要手指撳落嗰一刻叫過讀嘢先肯出聲：一開封面讀唔到嘅歡迎詞，第一下撳畫面（唔係撳卡）就再讀；撳卡就即刻讀遊戲名
+// 合輯入面啲遊戲（iframe）都用呢個語音（parent.speechSynthesis）：撳卡嗰下已經叫醒咗，入到遊戲即刻有聲；大家排同一條隊，唔會兩把聲撞埋
+const TTS='speechSynthesis' in window?window.speechSynthesis:null;let VOICES=[],HKV;
+function loadVoices(){if(TTS){VOICES=TTS.getVoices();HKV=undefined;}}
+loadVoices();if(TTS){if(TTS.addEventListener)TTS.addEventListener('voiceschanged',loadVoices);else TTS.onvoiceschanged=loadVoices;}
+const BAD_V=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
+const PREF_HK=['sinji','sin-ji','善怡','hiugaai','hiumaan','google 粵語','粵語','cantonese'];
+// 揀廣東話把聲（同其他 Kidsgame 遊戲一樣：善怡優先；有「優化／高音質」版就用）
+function hkVoice(){if(HKV!==undefined&&VOICES.length)return HKV;const norm=v=>v.lang.toLowerCase().replace('_','-'),ok=v=>!BAD_V.test(v.name);
+  let c=VOICES.filter(v=>norm(v)==='zh-hk'&&ok(v));if(!c.length)c=VOICES.filter(v=>/^(yue|zh-hk)/.test(norm(v))&&ok(v));
+  const rank=v=>{const n=v.name.toLowerCase(),i=PREF_HK.findIndex(p=>n.includes(p));return (/premium|enhanced|高音質|優化|增強|高品質/.test(n)?-100:0)+(i<0?60:i)*2;};
+  const best=c.length?c.slice().sort((a,b)=>rank(a)-rank(b))[0]:null;if(VOICES.length)HKV=best;return best;}
+// ok：語音得（真係讀過一句）；want：仲未聽到歡迎詞；run：而家呢段旁白嘅編號（撳卡、返封面就換過，舊嗰段自己停）；cut：上次 cancel 嘅時間
+const NARR={ok:false,want:true,run:0,cut:0,wakeT:0};
+// 讀一句：真係讀咗 → true；iPad 未撳過畫面（擋咗乜嘢事件都冇）、出錯、俾人截停 → false
+function say(text,onStart){return new Promise(res=>{if(!TTS||!text){res(false);return;}
+  let u;try{u=new SpeechSynthesisUtterance(text);}catch(e){res(false);return;}
+  u.lang='zh-HK';const v=hkVoice();if(v)u.voice=v;u.volume=1;u.rate=.92;u.pitch=1.08;
+  let st=false,done=false,t1=0,t2=0;const fin=ok=>{if(done)return;done=true;clearTimeout(t1);clearTimeout(t2);res(ok);};
+  u.onstart=()=>{st=true;NARR.ok=true;clearTimeout(t1);if(onStart)onStart();};u.onend=()=>fin(st);u.onerror=()=>fin(false);
+  const go=()=>{if(done)return;try{if(TTS.paused)TTS.resume();TTS.speak(u);}catch(e){fin(false);return;}
+    if(IOS&&!NARR.ok)t1=setTimeout(()=>fin(false),2200);
+    t2=setTimeout(()=>fin(st),2600+text.length*320);};
+  const w=NARR.cut+220-performance.now();if(w>0)setTimeout(go,w);else go();});}   // 啱啱 cancel 完即刻讀，Safari 有時會食咗句
+// 收聲（連遊戲排緊隊嗰啲都收），停埋而家嗰段旁白
+function hush(){NARR.run++;clearTimeout(NARR.wakeT);NARR.wakeT=0;talkFx(null,false);mascotTalk(false);
+  if(TTS&&(TTS.speaking||TTS.pending)){try{TTS.cancel();}catch(e){}NARR.cut=performance.now();}}
+// 讀緊邊張卡，嗰張就跳；河馬公仔講嘢嗰陣彈吓彈吓
+function talkFx(card,on){for(const b of $$('.card.talk'))if(b!==card||!on)b.classList.remove('talk');if(card&&on)card.classList.add('talk');}
+function mascotTalk(on){const M=$('.mascot');if(M)M.classList.toggle('talk',on);}
+// 封面旁白：first＝歡迎＋逐款讀；否則＝由遊戲返嚟問一句
+async function coverTalk(first){hush();const id=NARR.run,alive=()=>id===NARR.run&&HUBS.screen==='cover';
+  const on=()=>{if(id===NARR.run)mascotTalk(true);};          // 真係出聲先郁（iPad 擋咗就唔好扮講嘢）
+  try{if(!first){await say('仲想玩邊個遊戲呀？',on);return;}
+    if(!await say('歡迎嚟到河馬星球！你想玩邊個遊戲呀？',()=>{NARR.want=false;on();}))return;
+    for(const b of $$('.card')){if(!alive())return;talkFx(b,true);const ok=await say(GAMES[b.dataset.g].title,on);talkFx(b,false);if(!ok)return;}
+    if(alive())await say('撳一下就可以玩喇！',on);}
+  finally{if(id===NARR.run){mascotTalk(false);talkFx(null,false);}}}
+// 第一下撳畫面：喺撳落嗰刻叫醒語音（無聲）；未聽到歡迎詞就再讀。撳卡、撳河馬公仔就唔使：佢哋自己即刻讀
+function narrWake(e){if(NARR.ok||!TTS)return;const t=e&&e.target&&e.target.closest?e.target:null;
+  if(t&&t.closest('.card,.mascot'))return;
+  try{if(!TTS.speaking&&!TTS.pending){const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u);}}catch(err){}
+  if(NARR.want&&!NARR.wakeT&&HUBS.screen==='cover'&&!(t&&t.closest('button,#instPanel,#updToast')))
+    NARR.wakeT=setTimeout(()=>{NARR.wakeT=0;if(NARR.want&&!NARR.ok&&HUBS.screen==='cover')coverTalk(true);},250);}
+for(const ev of ['touchend','pointerup','click','keydown'])document.addEventListener(ev,narrWake,{capture:true,passive:true});
+
 /* ---------- 遊戲 ---------- */
 // frame：用邊個 iframe（城市三款共用 'city'）；toy：河馬大出走入面嘅玩具；bg：載入時 iframe 底色（同遊戲載入畫面一樣，唔會閃白）
 const GAMES={
@@ -240,7 +298,8 @@ window.HUBCFG=null;          // 新 iframe 一開頭（<head>）會讀呢個（b
 window.HUBAPI={
   home(){hubHome();},
   ready(){const c=HUBS.cur;if(c){c.ready=true;stageBack(false);}},
-  safe(){return safeInsets();}};
+  safe(){return safeInsets();},
+  ttsOK(){return NARR.ok;}};          // 遊戲用封面個語音：已經叫醒咗未
 
 // 瀏海、圓角、Home 條（iframe 入面量唔到，由封面量）
 const SAFE=document.createElement('div');
@@ -269,6 +328,8 @@ function killFrame(c){try{const C=c.el.contentWindow.HUBCTL;if(C)C.pause();}catc
 
 function launch(key,btn){if(HUBS.busy||HUBS.screen!=='cover')return;const g=GAMES[key];if(!g)return;
   initAudio();play('pop');
+  // 讀遊戲名（喺撳落嗰刻讀，iPad 就叫醒咗個語音；遊戲之後講嘅嘢排喺後面）
+  NARR.want=false;hush();say(g.title+'！');
   // 重用：喺撳掣嗰下即刻叫遊戲郁（iPad 要喺手指撳落嗰刻先肯出聲）
   const cur=HUBS.cur;
   if(cur&&cur.key===g.frame&&cur.ready){let ok=true;try{const C=cur.el.contentWindow.HUBCTL;if(g.toy)C.go(g.toy);else C.resume();}catch(e){console.error(e);ok=false;}
@@ -290,13 +351,14 @@ function openFrame(cur,btn){HUBS.screen='game';HUBS.busy=true;
 // 遊戲話想返封面：淡出遊戲，淡出完先叫佢停（玩具喺淡出期間照郁，唔會跳）
 function hubHome(){const cur=HUBS.cur;if(!cur||HUBS.screen!=='game')return;HUBS.screen='leaving';stageBack(false);
   $('#cover').classList.remove('away');cur.el.classList.remove('on');try{cur.el.blur();window.focus();}catch(e){}
-  setTimeout(()=>{try{const C=cur.el.contentWindow.HUBCTL;if(C)C.pause();}catch(e){}HUBS.screen='cover';appAuto();},330);}
+  setTimeout(()=>{try{const C=cur.el.contentWindow.HUBCTL;if(C)C.pause();}catch(e){}HUBS.screen='cover';appAuto();
+    NARR.cut=performance.now();coverTalk(false);},330);}   // 遊戲啱啱先收聲，等一陣先讀
 // 開唔到機嘅後備返封面掣：成個 iframe 拆走
 function stageBack(on){let b=$('#stageBack');
   if(on&&!b){b=document.createElement('button');b.id='stageBack';b.className='hb';b.setAttribute('aria-label','返封面');
     b.innerHTML='<svg class="ic" viewBox="0 0 24 24"><path d="M3.4 11.4 12 4.2l8.6 7.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 10.6V19a1.6 1.6 0 0 0 1.6 1.6h2.9v-5.2h3.8v5.2h2.9a1.6 1.6 0 0 0 1.6-1.6v-8.4L12 5.4z" fill="currentColor"/></svg>';
     b.addEventListener('click',e=>{e.preventDefault();const c=HUBS.cur;if(!c)return;play('pop');HUBS.screen='leaving';$('#cover').classList.remove('away');c.el.classList.remove('on');stageBack(false);
-      setTimeout(()=>{killFrame(c);if(HUBS.cur===c)HUBS.cur=null;HUBS.screen='cover';},330);});
+      setTimeout(()=>{killFrame(c);if(HUBS.cur===c)HUBS.cur=null;HUBS.screen='cover';NARR.cut=performance.now();coverTalk(false);},330);});
     document.body.appendChild(b);}
   if(b)b.classList.toggle('hidden',!on);}
 
@@ -389,11 +451,15 @@ function appPanel(on){const P=$('#instPanel');if(!P)return;if(!on){P.classList.a
   document.addEventListener('gesturestart',e=>e.preventDefault());
   document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
   document.addEventListener('contextmenu',e=>e.preventDefault());
+  // 撳河馬公仔：再講一次歡迎詞，讀埋四款遊戲
+  const M=$('.mascot');if(M)M.addEventListener('click',e=>{e.preventDefault();if(HUBS.screen!=='cover'||HUBS.busy)return;initAudio();play('pop');NARR.want=false;coverTalk(true);});
   appBtns();appAuto();
+  // 封面旁白：電腦會自己讀；iPad 要等第一下撳畫面（narrWake）
+  setTimeout(()=>{if(HUBS.screen==='cover'&&NARR.want)coverTalk(true);},800);
   addEventListener('load',()=>setTimeout(prefetch,1500));})();
 
 // 測試用
-window.HUB_DBG={HUBS,GAMES,launch:k=>launch(k,$(`.card[data-g="${k}"]`)),home:hubHome,APP,appUpdate,appRemote,appPanel,appInstall,appToast,safeInsets};
+window.HUB_DBG={HUBS,GAMES,launch:k=>launch(k,$(`.card[data-g="${k}"]`)),home:hubHome,APP,appUpdate,appRemote,appPanel,appInstall,appToast,safeInsets,NARR,coverTalk,hush,hkVoice};
 
 </script>
 <!-- 遊戲資料（好大）：放喺最後，封面唔使等佢哋落完先出 -->
@@ -964,8 +1030,13 @@ function stepSfx(){if(!AC||G.muted)return;const t=AC.currentTime+0.003,o=AC.crea
 function fanfare(){if(!AC||G.muted)return;const t=AC.currentTime+0.05;[[72,0],[76,.22],[79,.44],[84,.66],[79,.98],[84,1.2],[88,1.5]].forEach(([m,d],i,a)=>{bell(mf(m),t+d,i===a.length-1?2:0.9,0.14);bell(mf(m-12),t+d,0.8,0.05);});}
 
 /* ---------- 語音：廣東話讀題、英文讀英文（揀聲邏輯同 Kidsgame 一樣） ---------- */
-const TTS='speechSynthesis' in window?window.speechSynthesis:null;let VOICES=[];const VCACHE={};
-function loadVoices(){if(TTS){VOICES=TTS.getVoices();for(const k in VCACHE)delete VCACHE[k];}}loadVoices();if(TTS)TTS.onvoiceschanged=loadVoices;
+// 合輯（河馬星球封面開）：用封面（上一層頁面）嗰個語音——iPad 要手指撳落嗰刻叫過讀嘢先肯出聲，封面撳卡嗰下已經叫醒咗，
+//   所以一入嚟封面旁白即刻有聲；封面同呢度排同一條隊，兩把聲唔會撞埋一齊
+const TTS_HUB=(()=>{try{return HUB&&window.parent!==window&&parent.speechSynthesis&&parent.SpeechSynthesisUtterance?parent:null;}catch(e){return null;}})();
+const TTS=TTS_HUB?TTS_HUB.speechSynthesis:('speechSynthesis' in window?window.speechSynthesis:null);let VOICES=[];const VCACHE={};
+const SSU=TTS_HUB?TTS_HUB.SpeechSynthesisUtterance:window.SpeechSynthesisUtterance;   // 句子要用同一個頁面嘅
+function loadVoices(){if(TTS){VOICES=TTS.getVoices();for(const k in VCACHE)delete VCACHE[k];}}loadVoices();
+if(TTS){if(TTS.addEventListener)TTS.addEventListener('voiceschanged',loadVoices);else if(!TTS_HUB)TTS.onvoiceschanged=loadVoices;}   // 唔好蓋咗封面自己嗰個
 const BAD_V=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
 const PREF_V={en:['samantha','ava','allison','susan','zoe','nicky','joelle','google us english','aria','jenny','zira','karen','moira','tessa','serena','daniel','google uk english female'],'zh-hk':['sinji','sin-ji','善怡','hiugaai','hiumaan','google 粵語','粵語','cantonese']};
 function voiceFor(lang){const Lg=lang.toLowerCase(),pre=Lg.split('-')[0];if(VCACHE[Lg]!==undefined&&VOICES.length)return VCACHE[Lg];const norm=v=>v.lang.toLowerCase().replace('_','-'),ok=v=>!BAD_V.test(v.name);
@@ -976,7 +1047,7 @@ function voiceFor(lang){const Lg=lang.toLowerCase(),pre=Lg.split('-')[0];if(VCAC
 let lastCancel=0;
 // ann 參數為兼容題庫；呢個遊戲對白同讀題都用語音
 function say(text,lang='zh-HK',ann=true){return new Promise(res=>{if(!TTS||G.muted||!text){setTimeout(res,G.muted?400:0);return;}
-  const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;u.volume=1;u.rate=lang.startsWith('en')?0.9:0.92;u.pitch=1.08;
+  const u=new SSU(text);u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;u.volume=1;u.rate=lang.startsWith('en')?0.9:0.92;u.pitch=1.08;
   let done=false,to=0;const fin=()=>{if(!done){done=true;clearTimeout(to);res();}};u.onend=fin;u.onerror=fin;
   const go=()=>{if(done)return;try{if(TTS.paused)TTS.resume();}catch(e){}TTS.speak(u);to=setTimeout(fin,2500+text.length*(lang.startsWith('en')?95:300));};
   const w=lastCancel+220-performance.now();if(w>0)setTimeout(go,w);else go();});}
@@ -2959,7 +3030,7 @@ $('#bMute').onclick=()=>{G.muted=!G.muted;SV.muted=G.muted;saveSV();$('#bMute').
 $('#bMute').innerHTML=IC(G.muted?'mute':'sound');
 $('#winOk').onclick=()=>{$('#win').classList.add('hidden');G.mode='play';};
 $('#bHome').onclick=()=>{if(G.mode==='play'){walkTo={x:0,z:9};}};
-$('#startBtn').onclick=()=>{initAudio();try{musicPrime();musicBuild();}catch(e){}popSfx();$('#cover').classList.add('hidden');$('#resetBtn').classList.add('hidden');G.mode='play';G.state='play';hippoSfx();say('你好呀！我係河馬。我哋一齊去河馬星球探險，同朋友玩問答啦！','zh-HK');if(SV.en<=0)hint('河馬冇能量喇！去池塘飲水先啦！');setTimeout(()=>{try{icoWarm();}catch(e){}},50);};
+$('#startBtn').onclick=()=>{initAudio();try{musicPrime();musicBuild();}catch(e){}popSfx();$('#cover').classList.add('hidden');$('#resetBtn').classList.add('hidden');G.mode='play';G.state='play';hippoSfx();stopSpeech();say('你好呀！我係河馬。我哋一齊去河馬星球探險，同朋友玩問答啦！','zh-HK');if(SV.en<=0)hint('河馬冇能量喇！去池塘飲水先啦！');setTimeout(()=>{try{icoWarm();}catch(e){}},50);};
 $('#resetBtn').onclick=()=>{if(confirm('清除所有星星同進度？')){SV={stars:0,correct:0,done:{},muted:SV.muted,en:5};saveSV();location.reload();}};
 updStars();updDone();updEn();
 // 預先畫第一批圖示，避免第一題卡頓
@@ -2981,9 +3052,13 @@ if(HUB){document.documentElement.classList.add('hub');hubSafe();addEventListener
     pause(){if(PAUSED)return;PAUSED=true;hubLeaving=false;stopSpeech();for(const k in KEYS)KEYS[k]=false;
       if(MUS.el){try{MUS.el.pause();}catch(e){}}MUS.playing=false;if(MUS.g&&AC){MUS.g.gain.value=0;MUS.vol=0;}
       try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}},
-    resume(){if(!PAUSED)return;PAUSED=false;hubLeaving=false;clock.getDelta();try{if(AC&&AC.state!=='running')AC.resume();}catch(e){}}};}
+    resume(){if(!PAUSED)return;PAUSED=false;hubLeaving=false;clock.getDelta();try{if(AC&&AC.state!=='running')AC.resume();}catch(e){}
+      setTimeout(coverSay,400);}};}       // 仲喺封面（未撳開始）就再講一次：等封面讀完遊戲名（佢 cancel 完要等一陣先讀）先排隊
+// 封面旁白（合輯：封面張卡啱啱讀咗「星球探險」，呢度唔再讀名；排喺嗰句後面）
+function coverSay(){if(G.state!=='title'||PAUSED)return;say(HUB?'撳中間個大掣，同河馬一齊去探險啦！':'歡迎嚟到星球探險！撳中間個大掣，同河馬一齊去探險啦！','zh-HK');}
 loop();
 if(HUB)hubCall('ready');
+setTimeout(coverSay,HUB?200:900);
 
 ~1script>
 ~1body>
@@ -2994,8 +3069,8 @@ if(HUB)hubCall('ready');
 <head>
 <meta charset="utf-8">
 <script>window.HUB=(function(){try{var c=window.parent!==window&&parent.HUBCFG;return c?JSON.parse(JSON.stringify(c)):null;}catch(e){return null;}})();if(window.HUB){var d=document.documentElement;d.classList.add("hub");d.style.setProperty("--ldt",JSON.stringify(window.HUB.title||""));}~1script>
-<meta name="game-version" content="8">
-<meta name="game-size" content="000013848265">
+<meta name="game-version" content="9">
+<meta name="game-size" content="000013850115">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3604,8 +3679,14 @@ function nz(dur,vol,type,fq,t0=0,q=1,f1=0,dest){if(!AC||G.muted||vol<.002)return
 function bell(f,t,dur,vol,dest){if(!AC||G.muted||vol<.002)return;for(const [m,a] of [[1,1],[2,0.45],[3.01,0.22],[4.17,0.12],[5.43,0.06]]){const o=AC.createOscillator();o.frequency.value=f*m;const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol*a,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(dest||SFXB);o.start(t);o.stop(t+dur+0.05);}}
 
 /* ---------- 語音（廣東話；揀聲邏輯同 Kidsgame 其他遊戲一樣） ---------- */
-const TTS='speechSynthesis' in window?window.speechSynthesis:null;let VOICES=[];const VCACHE={};
-function loadVoices(){if(TTS){VOICES=TTS.getVoices();for(const k in VCACHE)delete VCACHE[k];}}loadVoices();if(TTS)TTS.onvoiceschanged=loadVoices;
+// ver9：喺「河馬星球」合輯入面，用合輯封面（上一層頁面）嗰個語音：
+//   iPad 要手指撳落嗰刻叫過讀嘢先肯出聲，封面撳卡嗰下已經叫醒咗佢，所以一入遊戲即刻有聲；封面同遊戲排同一條隊，兩把聲唔會撞埋一齊
+//   （window.HUB 係合輯喺 <head> 寫低嘅；core.js 嘅 HUB 喺呢度仲未有）
+const TTS_HUB=(()=>{try{return window.HUB&&window.parent!==window&&parent.speechSynthesis&&parent.SpeechSynthesisUtterance?parent:null;}catch(e){return null;}})();
+const TTS=TTS_HUB?TTS_HUB.speechSynthesis:('speechSynthesis' in window?window.speechSynthesis:null);let VOICES=[];const VCACHE={};
+const SSU=TTS_HUB?TTS_HUB.SpeechSynthesisUtterance:window.SpeechSynthesisUtterance;   // 句子要用同一個頁面嘅
+function loadVoices(){if(TTS){VOICES=TTS.getVoices();for(const k in VCACHE)delete VCACHE[k];}}loadVoices();
+if(TTS){if(TTS.addEventListener)TTS.addEventListener('voiceschanged',loadVoices);else if(!TTS_HUB)TTS.onvoiceschanged=loadVoices;}   // 唔好蓋咗封面自己嗰個
 const BAD_V=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
 const PREF_V={en:['samantha','ava','allison','susan','zoe'],'zh-hk':['sinji','sin-ji','善怡','hiugaai','hiumaan','google 粵語','粵語','cantonese'],ja:['kyoko','otoya','o-ren','hattori','google 日本語']};
 function voiceFor(lang){const Lg=lang.toLowerCase(),pre=Lg.split('-')[0];if(VCACHE[Lg]!==undefined&&VOICES.length)return VCACHE[Lg];const norm=v=>v.lang.toLowerCase().replace('_','-'),ok=v=>!BAD_V.test(v.name);
@@ -3619,7 +3700,7 @@ const SAY_ON=false;   // ver2：Pok Pok 式冇語音提示
 function say(text,lang='zh-HK',{rate=.95,pitch=1.1,force=false}={}){if(!SAY_ON)return Promise.resolve();if(text&&lang.startsWith('zh'))text=zhSayFix(text);return new Promise(res=>{if(!TTS||G.muted||!text){res();return;}
   const now=performance.now();if(!force&&TTS.speaking&&now-lastSay<1600){res();return;}lastSay=now;
   if(TTS.speaking||TTS.pending){TTS.cancel();lastCancel=now;}
-  const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;u.volume=1;u.rate=rate;u.pitch=pitch;
+  const u=new SSU(text);u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;u.volume=1;u.rate=rate;u.pitch=pitch;
   let done=false,to=0;const fin=()=>{if(!done){done=true;clearTimeout(to);res();}};u.onend=fin;u.onerror=fin;
   const go=()=>{if(done)return;try{if(TTS.paused)TTS.resume();}catch(e){}TTS.speak(u);to=setTimeout(fin,2500+text.length*300);};
   const w=lastCancel+220-performance.now();if(w>0)setTimeout(go,w);else go();});}
@@ -3637,7 +3718,8 @@ function say(text,lang='zh-HK',{rate=.95,pitch=1.1,force=false}={}){if(!SAY_ON)r
 // ver6（2026-11-29）成個城市改做暖色童話風：黃昏前暖光、粉彩牆＋奶白線腳、百葉窗＋窗台花槽、糖果間條簷篷（波浪邊）、手繪石仔路、Q 版大頭行人、紙燈籠；夾公仔同壽司唔變
 // ver7（2026-11-30）可以放入「河馬星球」合輯：合輯封面揀「城市／換衫／迴轉壽司」就喺 iframe 開呢個遊戲（window.HUB），冇自己主頁，主頁掣返合輯封面（src/hub.js）
 // ver8（2026-11-30）迴轉壽司一入就係數字壽司（之前淨係壽司朗入面先有；主頁同河馬星球合輯入嚟係冇數字嘅）；iPad 第一句冇聲嘅話，第一下撳畫面補讀
-const VERSION=8;
+// ver9（2026-11-30）放喺河馬星球合輯入面，就用合輯封面嗰個語音：iPad 撳封面張卡嗰下已經叫醒咗，一入迴轉壽司即刻讀題；封面讀遊戲名唔會俾遊戲剪走
+const VERSION=9;
 const SKEY='hippoTokyo.v1';
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const TOUCH=IOS||('ontouchstart' in window);
@@ -7438,20 +7520,26 @@ const IC=(n,c='')=>`<svg class="ic${c?' '+c:''}" aria-hidden="true"><use href="#
 let qCancel=0;
 // ver8：iPad／iPhone 嘅 Safari 要手指撳落嗰一刻叫過讀嘢，之後先肯出聲（之前叫嘅會靜靜雞冇咗）
 //   例如一入迴轉壽司就讀「揾兩碟壽司，加埋係十」：未撳過畫面就冇聲。所以記住冇讀到嗰句，第一下撳畫面就叫醒語音，再補讀返
-let ttsOK=false,ttsMiss=null,sayN=0;
-function ttsUtter(text,lang){const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;u.volume=1;u.rate=lang.startsWith('en')?0.9:0.92;u.pitch=1.08;
+// ver9：喺河馬星球合輯入面，語音係封面嗰個（env.js 嘅 TTS_HUB）：封面撳卡嗰下已經叫醒咗，呢度唔使再叫，亦唔好補讀（句子可能只係排緊隊，等封面讀完遊戲名）
+let ttsOK=false,ttsWoke=false,ttsMiss=null,sayN=0;
+function ttsUtter(text,lang){const u=new SSU(text);u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;u.volume=1;u.rate=lang.startsWith('en')?0.9:0.92;u.pitch=1.08;
   u.addEventListener('start',()=>{ttsOK=true;ttsMiss=null;});return u;}
-function ttsWake(){if(ttsOK||!TTS||G.muted)return;const m=ttsMiss,n0=sayN;ttsMiss=null;
-  try{if(!TTS.speaking&&!TTS.pending){const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u);}}catch(e){}   // 呢下要喺撳嘅瞬間叫（無聲）
+function hubTtsOK(){if(!TTS_HUB)return false;try{const A=parent.HUBAPI;return !!(A&&A.ttsOK&&A.ttsOK());}catch(e){return false;}}
+function ttsWake(){if(ttsOK||ttsWoke||!TTS||G.muted||hubTtsOK())return;const m=ttsMiss,n0=sayN;ttsMiss=null;
+  // 呢下要喺撳嘅瞬間叫（無聲）；真係讀到（有 start／end）就唔使每撳一下都叫
+  try{if(!TTS.speaking&&!TTS.pending){const u=new SSU(' ');u.volume=0;const ok=()=>{ttsWoke=true;};u.addEventListener('start',ok);u.addEventListener('end',ok);TTS.speak(u);}}catch(e){}
   // 原本嗰句真係冇讀到（冇 start）、期間又冇新嘅嘢要讀，先補讀
   if(m&&performance.now()-m.t<15000)setTimeout(()=>{if(!ttsOK&&sayN===n0&&G.screen==='play'&&!G.muted)say(m.text,m.lang);},250);}
 for(const ev of ['touchend','pointerup','click','keydown'])document.addEventListener(ev,ttsWake,{capture:true,passive:true});
 function say(text,lang='zh-HK'){const raw=text;sayN++;if(text&&String(lang).toLowerCase().startsWith('zh'))text=zhSayFix(text);return new Promise(res=>{if(!TTS||G.muted||!text){setTimeout(res,G.muted?400:0);return;}
   const u=ttsUtter(text,lang);
   let done=false,to=0;const fin=()=>{if(!done){done=true;clearTimeout(to);res();}};u.onend=fin;u.onerror=fin;
-  const go=()=>{if(done)return;try{if(TTS.paused)TTS.resume();}catch(e){}TTS.speak(u);if(!ttsOK)ttsMiss={text:raw,lang,t:performance.now()};to=setTimeout(fin,2500+text.length*(lang.startsWith('en')?95:300));};
+  const go=()=>{if(done)return;try{if(TTS.paused)TTS.resume();}catch(e){}TTS.speak(u);OWN.add(u);if(!ttsOK)ttsMiss={text:raw,lang,t:performance.now()};to=setTimeout(fin,2500+text.length*(lang.startsWith('en')?95:300));};
+  const bye=()=>OWN.delete(u);u.addEventListener('end',bye);u.addEventListener('error',bye);
   const w=qCancel+220-performance.now();if(w>0)setTimeout(go,w);else go();});}
-function stopSpeech(){if(TTS&&(TTS.speaking||TTS.pending)){TTS.cancel();qCancel=performance.now();}}
+// 自己讀緊／排緊隊嘅句子：合輯入面語音同封面共用，自己冇嘢讀就唔好 cancel（唔係就剪咗封面啱啱讀緊嘅「迴轉壽司！」）
+const OWN=new Set();
+function stopSpeech(){if(!TTS)return;if(TTS_HUB&&!OWN.size)return;OWN.clear();if(TTS.speaking||TTS.pending){TTS.cancel();qCancel=performance.now();}}
 function blip(){bell(mf(84),AT(),.4,.12);}
 function correctSfx(){const t=AT();[72,76,79,84,88].forEach((m,i)=>bell(mf(m),t+i*.08,.8,.14));}
 function wrongSfx(){osc('triangle',330,220,0,.34,.14);}
