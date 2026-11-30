@@ -2,8 +2,8 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="1">
-<meta name="game-size" content="000014589595">
+<meta name="game-version" content="2">
+<meta name="game-size" content="000014591450">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -209,7 +209,8 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 // 封面 → 遊戲：iframe 嘅 HUBCTL.go(玩具)、pause()、resume()
 // 版本號：每次更新加 1（顯示喺封面右下角）
 // ver1（2026-11-30）第一版合輯：「河馬大出走」三款玩具搬埋嚟；封面揀遊戲、加到主螢幕、更新；新河馬星球主螢幕圖示；星球探險唔再等 Google 字型先開機
-const VERSION=1;
+// ver2（2026-11-30）迴轉壽司變返數字壽司（每碟一個數，揀兩碟加埋等於題目，餵落河馬個口＝一分；河馬大出走 ver8）
+const VERSION=2;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const URLP=new URLSearchParams(location.search);
@@ -2993,8 +2994,8 @@ if(HUB)hubCall('ready');
 <head>
 <meta charset="utf-8">
 <script>window.HUB=(function(){try{var c=window.parent!==window&&parent.HUBCFG;return c?JSON.parse(JSON.stringify(c)):null;}catch(e){return null;}})();if(window.HUB){var d=document.documentElement;d.classList.add("hub");d.style.setProperty("--ldt",JSON.stringify(window.HUB.title||""));}~1script>
-<meta name="game-version" content="7">
-<meta name="game-size" content="000013846568">
+<meta name="game-version" content="8">
+<meta name="game-size" content="000013848265">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3635,7 +3636,8 @@ function say(text,lang='zh-HK',{rate=.95,pitch=1.1,force=false}={}){if(!SAY_ON)r
 // ver5（2026-11-29）食西瓜加速改做足足三分鐘；封面加「加在主螢幕」同「更新」掣（網上有新版就下載、重新開）；城市開咗三間「壽司朗」，河馬行入去玩數字壽司（每碟壽司有個數，揀兩碟加埋等於題目個數，餵落號碼口，答啱一條攞一分）
 // ver6（2026-11-29）成個城市改做暖色童話風：黃昏前暖光、粉彩牆＋奶白線腳、百葉窗＋窗台花槽、糖果間條簷篷（波浪邊）、手繪石仔路、Q 版大頭行人、紙燈籠；夾公仔同壽司唔變
 // ver7（2026-11-30）可以放入「河馬星球」合輯：合輯封面揀「城市／換衫／迴轉壽司」就喺 iframe 開呢個遊戲（window.HUB），冇自己主頁，主頁掣返合輯封面（src/hub.js）
-const VERSION=7;
+// ver8（2026-11-30）迴轉壽司一入就係數字壽司（之前淨係壽司朗入面先有；主頁同河馬星球合輯入嚟係冇數字嘅）；iPad 第一句冇聲嘅話，第一下撳畫面補讀
+const VERSION=8;
 const SKEY='hippoTokyo.v1';
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const TOUCH=IOS||('ontouchstart' in window);
@@ -7434,10 +7436,20 @@ const QB=(()=>{
 // 城市平時 Pok Pok 式冇語音（SAY_ON=false），但問答要用廣東話讀題，所以呢度有自己嘅 say
 const IC=(n,c='')=>`<svg class="ic${c?' '+c:''}" aria-hidden="true"><use href="#i-${n}"/>~1svg>`;
 let qCancel=0;
-function say(text,lang='zh-HK'){if(text&&String(lang).toLowerCase().startsWith('zh'))text=zhSayFix(text);return new Promise(res=>{if(!TTS||G.muted||!text){setTimeout(res,G.muted?400:0);return;}
-  const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;u.volume=1;u.rate=lang.startsWith('en')?0.9:0.92;u.pitch=1.08;
+// ver8：iPad／iPhone 嘅 Safari 要手指撳落嗰一刻叫過讀嘢，之後先肯出聲（之前叫嘅會靜靜雞冇咗）
+//   例如一入迴轉壽司就讀「揾兩碟壽司，加埋係十」：未撳過畫面就冇聲。所以記住冇讀到嗰句，第一下撳畫面就叫醒語音，再補讀返
+let ttsOK=false,ttsMiss=null,sayN=0;
+function ttsUtter(text,lang){const u=new SpeechSynthesisUtterance(text);u.lang=lang;const v=voiceFor(lang);if(v)u.voice=v;u.volume=1;u.rate=lang.startsWith('en')?0.9:0.92;u.pitch=1.08;
+  u.addEventListener('start',()=>{ttsOK=true;ttsMiss=null;});return u;}
+function ttsWake(){if(ttsOK||!TTS||G.muted)return;const m=ttsMiss,n0=sayN;ttsMiss=null;
+  try{if(!TTS.speaking&&!TTS.pending){const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u);}}catch(e){}   // 呢下要喺撳嘅瞬間叫（無聲）
+  // 原本嗰句真係冇讀到（冇 start）、期間又冇新嘅嘢要讀，先補讀
+  if(m&&performance.now()-m.t<15000)setTimeout(()=>{if(!ttsOK&&sayN===n0&&G.screen==='play'&&!G.muted)say(m.text,m.lang);},250);}
+for(const ev of ['touchend','pointerup','click','keydown'])document.addEventListener(ev,ttsWake,{capture:true,passive:true});
+function say(text,lang='zh-HK'){const raw=text;sayN++;if(text&&String(lang).toLowerCase().startsWith('zh'))text=zhSayFix(text);return new Promise(res=>{if(!TTS||G.muted||!text){setTimeout(res,G.muted?400:0);return;}
+  const u=ttsUtter(text,lang);
   let done=false,to=0;const fin=()=>{if(!done){done=true;clearTimeout(to);res();}};u.onend=fin;u.onerror=fin;
-  const go=()=>{if(done)return;try{if(TTS.paused)TTS.resume();}catch(e){}TTS.speak(u);to=setTimeout(fin,2500+text.length*(lang.startsWith('en')?95:300));};
+  const go=()=>{if(done)return;try{if(TTS.paused)TTS.resume();}catch(e){}TTS.speak(u);if(!ttsOK)ttsMiss={text:raw,lang,t:performance.now()};to=setTimeout(fin,2500+text.length*(lang.startsWith('en')?95:300));};
   const w=qCancel+220-performance.now();if(w>0)setTimeout(go,w);else go();});}
 function stopSpeech(){if(TTS&&(TTS.speaking||TTS.pending)){TTS.cancel();qCancel=performance.now();}}
 function blip(){bell(mf(84),AT(),.4,.12);}
@@ -9624,6 +9636,7 @@ TOYS.dress={get scene(){return DRESS.scene;},
   iconDone(){if(DRESS.keep){Object.assign(OUTFIT,DRESS.keep);DRESS.keep=null;syncOutfit(DRESS.P);}}};
 
 /* ======================= 玩具：迴轉壽司（餵河馬食嘢） ======================= */
+// ver8：一入嚟就玩數字壽司（sushi.js 嘅 NUM）：每碟插住數字牌，揀兩碟加埋等於題目個數，餵落河馬個口＝一分
 // 輸送帶一碟碟嘢食慢慢轉過嚟：拖一碟去河馬個口＝餵佢；唔同嘢食有唔同反應（芥辣辣到噴煙、刨冰凍到震、西瓜吐核、布甸彈吓彈吓）
 // 食完個碟疊喺左邊：撳一下＝放入回收口，每五隻碟跌一粒扭蛋；右邊平板撳一下＝新幹線送特別甜品嚟；茶杯拎去俾河馬飲、熱水掣斟返滿
 const DN={top:.55,beltZ:1.05,beltY:.63,beltHW:.21,expZ:1.55,expY:.71,v:.42,gap:.82,front:1.75,back:-.45,hx:6.5,stack:[-.95,.12],cup:[.95,0],slot:[-1.6,-.12],tab:[1.62,-.12]};
@@ -10015,7 +10028,8 @@ function dineUpdate(dt){const D=DINE,P=D.P;dineCam();
   pupUpd(P,dt);}
 
 TOYS.dine={get scene(){return DINE.scene;},ground:(x,z)=>dineSurf(x,z),
-  enter(){const D=DINE;syncOutfit(D.P);D.drag=null;D.ptr=null;D.P.look=null;dineCam();later(.4,()=>{pupOne(D.P,'happy');play('giggle',null,.8);});},
+  // ver8：一入嚟就係數字壽司（壽司朗、主頁、河馬星球合輯都係）；exit 會 numStop
+  enter(){const D=DINE;syncOutfit(D.P);D.drag=null;D.ptr=null;D.P.look=null;dineCam();numStart();later(.4,()=>{pupOne(D.P,'happy');play('giggle',null,.8);});},
   exit(){const D=DINE;if(D.drag){const dr=D.drag;D.drag=null;backHome(dr.o,dr);}D.ptr=null;D.P.jawT=0;numStop();SUSHI.in=-1;sushiHud(false);onResize();},
   update:dt=>{dineUpdate(dt);if(NUM.on)numUpdate(dt);},
   iconCam(){camera.fov=40;camera.position.set(.35,2.05,3.1);camera.lookAt(0,1.12,-.25);DINE.P.look=null;pupUpd(DINE.P,1/60);}};
@@ -10192,7 +10206,7 @@ function sushiEnter(k){const S=SUSHI.shops[k];if(!S||SUSHI.busy||TOY.busy||G.scr
   const H=HIPPO;NAVP.path=null;LEAD.on=false;INP.keys={};H.faceYaw=Math.atan2(-S.nx,-S.nz);
   play('chime',null,.8);later(.14,()=>play('pop',null,.5));emit('star',_su1.set(S.x+S.nx*.7,S.gy+1.7,S.z+S.nz*.7),10,{spread:.5,vr:1.2});
   later(.4,()=>fadeTo(()=>{TOYS.city.exit();G.toy='dine';SUSHI.in=k;PS.life.fill(0);DINE.scene.add(PS.pts);TOYG=TOYS.dine.ground;
-      UI.findBtn.classList.add('hidden');UI.findShow=null;sushiHud(true);TOYS.dine.enter();numStart();onResize();}).then(()=>{TOY.busy=false;SUSHI.busy=false;}));
+      UI.findBtn.classList.add('hidden');UI.findShow=null;sushiHud(true);TOYS.dine.enter();onResize();}).then(()=>{TOY.busy=false;SUSHI.busy=false;}));   // enter 自己開數字壽司
   return true;}
 // 出舖（舖入面撳左上角／Esc）：返出街，河馬企喺門口、面向街
 function sushiExit(){if(SUSHI.in<0||TOY.busy||G.screen!=='play')return false;const k=SUSHI.in,S=SUSHI.shops[k];TOY.busy=true;play('pop',null,.6);
@@ -10204,7 +10218,7 @@ function sushiExit(){if(SUSHI.in<0||TOY.busy||G.screen!=='play')return false;con
 // 左上角個掣：舖入面係「出去」，平時係「主頁」
 function sushiHud(on){const b=$('#homeBtn');if(!b)return;const u=b.querySelector('use');if(u)u.setAttribute('href',on?'#i-exit':'#i-home');b.setAttribute('aria-label',on?'出去':'主頁');}
 
-/* ======================= 數字壽司（dine.js 個場景；只係由壽司朗入嚟先開） ======================= */
+/* ======================= 數字壽司（dine.js 個場景；ver8 起迴轉壽司一入就玩：壽司朗、主頁、河馬星球合輯都係） ======================= */
 // 題目：河馬隔籬一個泡泡——上面一個大圓（要嘅數），下面兩格（兩碟壽司），再下面十格圓點
 // 餵第一碟：要細過題目個數；餵第二碟：兩碟加埋要啱啱好；啱晒＝一分（SAVE.sushiPts，下次再嚟繼續儲）
 // 輸送帶上面一定搵到答案：開新題會將啲碟翻過新數字，餵咗第一碟之後會多出啲「啱數」嘅碟；撳平板叫新幹線＝送嚟一碟啱數嘅特別甜品
