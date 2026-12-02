@@ -2,8 +2,8 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="6">
-<meta name="game-size" content="000022020620">
+<meta name="game-version" content="7">
+<meta name="game-size" content="000022029076">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -227,7 +227,8 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 // ver4（2026-11-30）迴轉壽司分關：每十題過一關，每關數字大啲，最大二十（河馬大出走 ver10）
 // ver5（2026-12-02）加第五款：綠巨人大冒險（橫向跳躍冒險，源碼喺 ../綠巨人大冒險，佢 ver2 識喺合輯入面玩）；封面五張卡
 // ver6（2026-12-03）城市大出走：河馬行快咗；一隻手指拖空地就推河馬行（隱形搖桿＋圓圈提示），快手掃一下、按住地下都會行（河馬大出走 ver11）
-const VERSION=6;
+// ver7（2026-12-03）綠巨人大冒險 ver3：撞到怪獸唔再答題（踩頭打飛、側面撞到扣心）；每關一半拉低大旗，答 5 題要啱 4 題先開閘
+const VERSION=7;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const URLP=new URLSearchParams(location.search);
@@ -11220,7 +11221,7 @@ html,body,#c{touch-action:none;-webkit-user-select:none;user-select:none;-webkit
 body.battle #pad,body.battle #hPause{opacity:0;pointer-events:none}
 body.nopad #pad{display:none}
 
-/* 遇到怪獸 */
+/* 對戰列：大旗答題／守門大怪獸 */
 #battle{position:fixed;left:0;right:0;top:0;z-index:21;display:flex;justify-content:center;pointer-events:none;padding-top:max(10px,var(--safe-t))}
 .bbar{display:flex;align-items:center;gap:16px;padding:10px 22px;border-radius:99px;background:rgba(255,255,255,.95);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .bname{font:900 26px "PingFang HK",sans-serif;color:#7a1f14;white-space:nowrap}
@@ -11233,6 +11234,8 @@ body.nopad #pad{display:none}
 .btip{font:800 17px "PingFang HK",sans-serif;color:#556;white-space:nowrap}
 .btip b{color:#2f8f35;font-size:20px}
 body.battle #qwrap{padding-top:96px}
+body.battle #hName,body.boss #hName{visibility:hidden}     /* 對戰列喺頂中間，唔好疊住關卡名 */
+#bDots:empty{display:none}
 
 /* 大字橫額 */
 #banner{position:fixed;left:0;right:0;top:36%;z-index:45;text-align:center;pointer-events:none;font:900 min(12vw,96px) "PingFang HK","Baloo 2",sans-serif;color:#fff;--o:#1d3a14;
@@ -11382,7 +11385,7 @@ html:not(.hub) .hubOnly{display:none!important}
   ~1div>
 ~1div>
 
-~2 遇到怪獸：對戰列 -->
+~2 對戰列：大旗答題（5 格）／守門大怪獸（仲有幾粒心） -->
 <div id="battle" class="hidden">
   <div class="bbar">
     <div class="bname" id="bName">~1div>
@@ -11413,8 +11416,9 @@ html:not(.hub) .hubOnly{display:none!important}
     <div><span class="k"><svg class="ic"><use href="#i-left"/>~1svg><svg class="ic"><use href="#i-right"/>~1svg>~1span>行左、行右~1div>
     <div><span class="k jumpk"><svg class="ic"><use href="#i-up"/>~1svg>~1span>跳（撳耐啲跳得高啲）~1div>
     <div><span class="k">磚~1span>喺下面跳上去撞，可以撞爛石磚、撞出寶石~1div>
-    <div><span class="k">怪~1span>撞到怪獸要答 <b>3~1b> 題：答啱 <b>2~1b> 題就打飛佢！~1div>
-    <div><span class="k">閘~1span>打敗守門大怪獸，閘門先會打開~1div>
+    <div><span class="k">怪~1span>跳上去<b>踩怪獸個頭~1b>就打飛佢；俾佢撞到會扣 1 粒心~1div>
+    <div><span class="k">旗~1span>關卡中間有支大旗：拉低佢，答 <b>5~1b> 題，答啱 <b>4~1b> 題先可以繼續~1div>
+    <div><span class="k">閘~1span>踩守門大怪獸個頭 <b>3~1b> 下，閘門先會打開~1div>
   ~1div>
   <div class="pbBtns"><button class="bigbtn grn" id="pbGo"><svg class="ic"><use href="#i-play"/>~1svg><span>繼續~1span>~1button><button class="bigbtn alt" id="pbMap"><svg class="ic"><use href="#i-map"/>~1svg><span>返地圖~1span>~1button>~1div>
 ~1div>~1div>
@@ -12891,6 +12895,7 @@ if(typeof globalThis!=='undefined')globalThis.__BANKS=BANKS;
 
 /* ======================= 綠巨人大冒險：關卡 ======================= */
 // 7 關，每關一個場景（森林、古蹟、峽谷、海港、城市、雪山、火山），尾段有守門大怪獸＋閘門，最後係金鐘（終點）
+// ver3：每關大約一半嘅位置有支大旗（A.mid）＋一道閘；大旗附近唔放怪獸（怪獸會喺 x0 左右 6 格內行來行去）
 // 用小工具砌：x＝由左數第幾格，y＝由下數第幾格（0＝最底），地面頂通常喺 y=3
 // 主角約 1.8 格高，最高跳大約 4.5 格；石磚通常放喺地面上 3 格（y=6），企喺地面跳就撞到
 // 符號：# 地　= 石磚（撞唔爛）　B 爛石磚（撞得爛）　Q 寶石磚（撞出寶石）　H 心心磚（撞出心心）　- 木板（由下面跳得上）　X 閘門
@@ -12911,6 +12916,8 @@ function mkLevel(o,fn){
     mon(m,x,y,o={}){E.push({t:'mon',m,x:x+.5,y,...o});},
     boss(m,x,y,o={}){E.push({t:'mon',m,x:x+.5,y,boss:1,...o});},
     gate(x,y){for(let j=y;j<LH;j++)put(x,j,'X');E.push({t:'gate',x,y});},
+    // ver3 中途大旗：大約喺關卡一半，拉低支旗要答 5 題、答啱 4 題，後面嗰道閘（x+3）先會開；過咗之後支旗就係記錄點
+    mid(x,y){E.push({t:'mid',x:x+.5,y});for(let j=y;j<LH;j++)put(x+3,j,'X');E.push({t:'gate',x:x+3,y,mid:1});},
     cp(x,y){E.push({t:'cp',x:x+.5,y});},
     goal(x,y){E.push({t:'goal',x:x+.5,y});},
     start(x,y){E.push({t:'start',x:x+.5,y});},
@@ -12931,7 +12938,7 @@ const LEVELS=[
   A.g(63,132);
   A.bk(67,6,'Q');A.mon('m1',73,3);A.bk(77,6,'BBQBB');
   A.spr(85,3);A.st(88,9,5);A.gem(88,10,4);A.heart(92,10);
-  A.cp(98,3);
+  A.mid(97,3);
   A.g(106,116,5);A.gem(106,6,3);A.mon('m1',111,5);
   A.mon('m1',123,3);A.arc(117,3,4);
   A.g(134,135,4);                       // 坑中間一條石柱
@@ -12947,9 +12954,9 @@ const LEVELS=[
   A.st(38,5,3);A.st(43,7,3);A.gem(43,8,3);A.st(48,5,3);
   A.mon('m1',54,3);A.bk(57,6,'BBBB');A.mon('m2',63,7);
   A.ow(72,5,3);A.gem(72,6,3);
-  A.g(77,110);A.cp(81,3);
+  A.g(77,110);A.mon('m1',83,3);
   A.st(87,6,2);A.st(91,8,2);A.st(95,6,2);A.gem(91,9,2);A.mon('m2',92,5);
-  A.mon('m1',102,3);
+  A.mid(104,3);
   A.g(110,120,5);A.mon('m1',115,5);A.gem(110,6,3);
   A.g(124,150);A.bk(128,6,'BHB');A.mon('m2',136,6);A.mon('m1',143,3);
   A.g(153,210);A.arc(155,3,5);A.mon('m2',162,6);A.bk(168,6,'QQ');
@@ -12963,10 +12970,9 @@ const LEVELS=[
   A.g(40,52);A.spr(46,3);A.st(49,9,4);A.gem(49,10,4);
   A.g(55,58,4);A.gem(55,5,3);
   A.g(61,104);A.mon('m3',70,3);A.mon('m2',78,6);
-  A.cp(84,3);
   A.g(90,104,6);A.gem(91,7,4);A.mon('m1',97,6);
-  A.bk(108,6,'BBQBB');A.g(104,140);
-  A.mon('m3',118,3);A.spr(127,3);A.col(127,6,5);A.bk(132,6,'H');
+  A.g(104,140);A.mid(107,3);A.bk(113,6,'BBQBB');
+  A.mon('m3',123,3);A.spr(127,3);A.col(127,6,5);A.bk(132,6,'H');
   A.ow(141,5,3);A.gem(141,6,3);
   A.g(146,220);A.mon('m3',156,3);A.mon('m2',166,6);A.arc(172,3,4);
   A.boss('m3',191,3);A.gate(204,3);A.goal(212,3);
@@ -12978,8 +12984,9 @@ const LEVELS=[
   A.liq(30,38);A.mv(30,3,3,4,0,4.2);A.gem(33,5,3);
   A.g(38,70);A.ow(44,5,5);A.gem(44,6,5);A.mon('m4',53,3);A.bk(58,6,'QBQ');A.mon('m2',65,6);
   A.liq(70,80);A.ow(72,4,2);A.ow(76,4,2);A.mon('m4',74.5,0,{leap:1});
-  A.g(80,120);A.cp(84,3);
-  A.mon('m4',95,3);A.st(100,6,3);A.st(105,8,3);A.gem(105,9,3);A.mon('m2',107,5);A.mon('m4',113,3);
+  A.g(80,120);
+  A.mon('m4',92,3);A.mon('m2',98,5);A.st(100,6,3);A.st(105,8,3);A.gem(105,9,3);
+  A.mid(111,3);
   A.liq(120,130);A.mv(120,3,3,6,0,5);
   A.g(130,222);A.mon('m4',140,3);A.bk(146,6,'BHB');A.mon('m2',153,6);A.arc(160,3,5);
   A.boss('m4',191,3);A.gate(204,3);A.goal(213,3);
@@ -12992,8 +12999,8 @@ const LEVELS=[
   A.st(44,5,6);A.gem(44,6,6);A.st(52,8,4);A.gem(52,9,4);
   A.mon('m5',58,3);A.mon('m3',70,3);
   A.mv(76,3,2,0,6,5);A.g(80,92,9);A.gem(81,10,4);A.mon('m5',87,9);
-  A.g(92,130);A.cp(96,3);
-  A.bk(102,6,'QHQ');A.mon('m5',110,3);A.mon('m3',121,3);
+  A.g(92,130);
+  A.bk(102,6,'QHQ');A.mon('m5',99,3);A.mid(111,3);A.mon('m3',125,3);
   A.mv(130,3,3,4,0,4);
   A.g(137,224);A.mon('m5',146,3);A.bk(151,6,'BBQBB');A.mon('m3',162,3);A.arc(168,3,4);
   A.boss('m5',192,3);A.gate(205,3);A.goal(214,3);
@@ -13005,10 +13012,10 @@ const LEVELS=[
   A.bk(48,9,'QBQ');A.mon('m2',52,9);
   A.g(54,64,6);
   A.g(68,80,4);A.mon('m6',74,4);
-  A.g(80,120);A.cp(84,3);
+  A.g(80,120);
   A.spr(90,3);A.st(93,9,4);A.gem(93,10,4);
-  A.mon('m6',101,3);A.bk(106,6,'BBBBB');A.mon('m2',113,6);
-  A.g(124,128,5);A.gem(124,6,4);
+  A.mon('m6',99,3);A.bk(106,6,'BBBBB');A.mid(111,3);
+  A.g(124,128,5);A.gem(124,6,4);A.mon('m2',126,8);
   A.g(131,222);A.mon('m6',141,3);A.bk(150,6,'H');A.mon('m6',158,3);A.arc(165,3,4);
   A.boss('m6',192,3);A.gate(205,3);A.goal(214,3);
  }),
@@ -13018,25 +13025,26 @@ const LEVELS=[
   A.liq(24,30);A.mv(24,3,2,3,0,3.2);
   A.g(30,60);A.mon('m3',40,3);A.bk(46,6,'QBQ');A.mon('m2',53,7);
   A.liq(60,66);A.ow(62,5,2);
-  A.g(66,100);A.cp(70,3);A.mon('m5',80,3);A.mon('m6',91,3);
+  A.g(66,100);A.mon('m5',80,3);A.mon('m6',91,3);
   A.liq(100,108);A.mv(100,4,3,5,0,4.2);
-  A.g(108,212);A.bk(112,6,'BHB');A.mon('m4',121,3);A.mon('m3',131,3);
-  A.cp(138,3);A.bk(143,6,'HQH');
+  A.g(108,212);A.mid(110,3);A.bk(116,6,'BHB');A.mon('m4',124,3);A.mon('m3',134,3);
+  A.cp(141,3);A.bk(145,6,'HQH');
   A.boss('m7',168,3,{hp:3});A.gate(186,3);A.goal(196,3);
  })];
 
 /* ======================= 綠巨人大冒險：設定 ======================= */
 // 橫向跳躍冒險（玩法似 Super Mario World 嗰類平台遊戲，但角色、關卡、音樂全部係原創）
 // 主角「跳跳綠巨人」同 7 隻怪獸都係用 Blender 砌（tools/hero3d.py、tools/monsters3d.py），遊戲用 three.js
-// 撞到怪獸 → 答 3 題（題庫同「動物比拼」「綠巨人打怪獸」共用）：答啱 2 題就打飛怪獸，唔夠就扣 1 粒心
+// 跳上去踩怪獸個頭就打飛佢；關卡一半拉低大旗 → 答 5 題（題庫同「動物比拼」「綠巨人打怪獸」共用），答啱 4 題先可以繼續
 // 版本號：每次更新加 1（顯示喺封面右下角）
 // ver1（2026-11-28）第一版：7 關、地圖、守門大怪獸＋閘門、金鐘終點、iPad 觸控掣
 // ver2（2026-12-02）放埋入河馬星球合輯：合輯入面用封面嗰個語音、封面同地圖左上角有屋仔掣返合輯封面、瀏海安全區由封面量；單獨開照舊
-const VERSION=2;
+// ver3（2026-12-03）撞到怪獸唔再答題：踩頭打飛、側面撞到扣心；每關一半有支大旗，拉低要答 5 題、答啱 4 題道閘先開；守門大怪獸踩 3 下
+const VERSION=3;
 const SKEY='greenAdv.v1';
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const DEBUG=URLP.get('debug')==='1';
-const QN=3,NEED=2,HP=3;                  // 每次答 3 題、答啱 2 題就贏；英雄有 3 粒心
+const QN=5,NEED=4,HP=3;                  // 大旗：每次答 5 題、答啱 4 題先過到；英雄有 3 粒心
 // 物理（單位＝格／秒）：g 上升重力、gFall 落下重力（快啲落地，手感爽啲）、jump 起跳速度（最高約 4.6 格）
 const PHY={g:42,gFall:62,jump:19.7,cut:6.5,maxFall:22,run:7.2,accG:55,accA:36,fric:48,coyote:.11,buf:.14,spring:27,hw:.38,h:1.78};
 // 怪獸：h＝模型高度、w／hh＝碰撞箱闊高、beh＝點樣郁、sp＝速度
@@ -13577,6 +13585,25 @@ function flagMesh(){const g=new THREE.Group(),metal=new THREE.MeshStandardMateri
   const fg=new THREE.PlaneGeometry(1.3,.8,12,4);fg.translate(.65,0,0);const fm=new THREE.MeshStandardMaterial({map:flagTex(false),side:THREE.DoubleSide,roughness:.8});const flag=new THREE.Mesh(fg,fm);flag.position.set(.05,2.9,0);
   g.add(pole,ball,base,flag);g.traverse(o=>{if(o.isMesh)o.castShadow=true;});const p0=fg.attributes.position.array.slice();
   return {g,flag,fm,wave(t,amp=1){const p=fg.attributes.position;for(let i=0;i<p.count;i++){const x=p0[i*3];p.setZ(i,Math.sin(x*3.2-t*6)*.09*x*amp);p.setY(i,p0[i*3+1]-x*.04*(1-amp));}p.needsUpdate=true;fg.computeVertexNormals();}};}
+// ver3 中途大旗：高旗杆，紫色旗有個「？」（拉低就要答題）；過咗變綠色金星，升返上去
+function bigFlagTex(done){const [c,x]=cv(256,160),g=x.createLinearGradient(0,0,0,160);
+  if(done){g.addColorStop(0,'#55bd4b');g.addColorStop(1,'#2d7a28');}else{g.addColorStop(0,'#9466e0');g.addColorStop(1,'#5a32a8');}
+  x.fillStyle=g;x.fillRect(0,0,256,160);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=9;x.strokeRect(9,9,238,142);x.fillStyle='#ffd23a';x.strokeStyle='#3a1d66';x.lineWidth=8;x.lineJoin='round';
+  if(done){x.strokeStyle='#1d4f19';x.save();x.translate(128,82);x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?24:56;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.closePath();x.stroke();x.fill();x.restore();}
+  else{x.font='900 124px "Arial Black","Helvetica Neue",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.strokeText('?',128,88);x.fillText('?',128,88);}
+  return T(c);}
+function bigFlagMesh(){const g=new THREE.Group(),H=6.6,metal=new THREE.MeshStandardMaterial({color:0xdfe3e8,metalness:.85,roughness:.26});
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.085,.1,H,12),metal);pole.position.y=H/2;
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(.2,18,12),new THREE.MeshStandardMaterial({color:0xffc83a,metalness:1,roughness:.2}));ball.position.y=H+.14;
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.24,.3,.3,16),new THREE.MeshStandardMaterial({color:0x6d6a64,roughness:.85,metalness:.2}));base.position.y=.15;   // 細細嘅底座：唔好遮住捉住旗杆嘅主角
+  const fg=new THREE.PlaneGeometry(1.9,1.2,14,5);fg.translate(1.03,-.6,0);
+  const fm=new THREE.MeshStandardMaterial({map:bigFlagTex(false),side:THREE.DoubleSide,roughness:.75});const flag=new THREE.Mesh(fg,fm);
+  g.add(pole,ball,base,flag);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=o!==flag;}});const p0=fg.attributes.position.array.slice();
+  const F={g,flag,fm,top:H-.12,low:1.5,
+    setH(h){flag.position.y=h;},
+    setDone(){fm.map=bigFlagTex(true);fm.needsUpdate=true;},
+    wave(t,amp=1){const p=fg.attributes.position;for(let i=0;i<p.count;i++){const x=p0[i*3]-.08;p.setZ(i,Math.sin(x*2.8-t*5.5)*.1*x*amp);p.setY(i,p0[i*3+1]-x*.05*(1-amp));}p.needsUpdate=true;fg.computeVertexNormals();}};
+  F.setH(F.top);return F;}
 function bellMesh(){const g=new THREE.Group(),wood=paint('wood'),wm=new THREE.MeshStandardMaterial({map:wood.map,normalMap:wood.nrm,roughness:.8});
   for(const dx of [-1.25,1.25]){const p=new THREE.Mesh(new THREE.BoxGeometry(.26,5.6,.26),wm);p.position.set(dx,2.8,-.7);g.add(p);}
   const beam=new THREE.Mesh(new THREE.BoxGeometry(3.4,.3,.34),wm);beam.position.set(0,5.5,-.7);g.add(beam);const roof=new THREE.Mesh(new THREE.BoxGeometry(3.9,.18,1.2),wm);roof.position.set(0,5.78,-.7);g.add(roof);
@@ -13604,23 +13631,26 @@ function buildLevel(L){SEED=1+L.W*7+L.id.length*131;const th=TH[L.id]||TH.forest
   sc.add(sun,sun.target);wd.sun=sun;wd.sunDir=new THREE.Vector3(...th.sunDir).normalize();
   sc.add(new THREE.HemisphereLight(th.hemi[0],th.hemi[1],th.hemi[2]));
   buildTerrain(wd);
-  for(const e of L.ents){if(e.t==='gate')buildGate(wd,e.x,e.y);else if(e.t==='liq')buildLiquid(wd,e);}
+  for(const e of L.ents){if(e.t==='gate')buildGate(wd,e.x,e.y).mid=!!e.mid;else if(e.t==='liq')buildLiquid(wd,e);}
   (DECO[th.deco]||DECO.forest)(wd);
   if(wd.lamps){sc.add(wd.lamps);if(!PT.dot)PT.dot=spriteTex('dot');for(const [x,y,z] of wd.lampGlow){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:PT.dot,color:'#ffc77a',transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(2.6,2.6,1);s.position.set(x,y,z);sc.add(s);
     const b=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshBasicMaterial({color:'#fff0c8'}));b.position.set(x,y+.02,z);sc.add(b);}}
   return wd;}
-function tileAt(wd,x,y){if(!(x>=0&&x<wd.W))return '#';if(!(y>=0&&y<LH))return ' ';return wd.grid[y][x];}
+// 閘門（X）一直伸上天：喺高台跳都跳唔過（ver3）
+function tileAt(wd,x,y){if(!(x>=0&&x<wd.W))return '#';if(!(y>=0&&y<LH))return y>=LH&&wd.grid[LH-1][x]==='X'?'X':' ';return wd.grid[y][x];}
 function isSolid(wd,x,y){return SOLID.has(tileAt(wd,x,y));}
 function updWorld(wd,dt,t){for(const f of wd.anim)f(dt,t);
   // 太陽跟鏡頭（影子範圍）
   const d=wd.sunDir;wd.sun.position.set(CAM.x+d.x*40,CAM.y+d.y*40,d.z*40);wd.sun.target.position.set(CAM.x,CAM.y-1,0);wd.sun.target.updateMatrixWorld();}
 function disposeScene(sc){sc.traverse(o=>{if(o.userData&&o.userData.keep)return;if(o.geometry&&o.geometry!==BLKGEO&&o.geometry!==PLKGEO&&o.geometry!==GEMGEO&&o.geometry!==HEARTGEO)o.geometry.dispose();});}
 
-/* ======================= 綠巨人大冒險：玩法（主角、怪獸、答題、過關） ======================= */
-// 規則：撞到怪獸 → 答 3 題；答啱 2 題就打飛佢（有寶石），唔夠就扣 1 粒心；答錯嘅題目下次遇到怪獸再問
-// 守門大怪獸要打 2 次（大魔王 3 次），打敗佢閘門先會開；行到金鐘就過關，剩低幾多粒心就有幾多粒星
+/* ======================= 綠巨人大冒險：玩法（主角、怪獸、大旗答題、過關） ======================= */
+// ver3 規則（2026-12-03 用戶：「唔好撞到怪物就答問題，而是玩到關卡一半，要玩家拉下旗，就要答5題先繼續，5題要中4題」）
+// 怪獸：跳上去踩佢個頭就打飛佢（有寶石）；俾怪獸由側面撞到就扣 1 粒心（彈開、閃幾秒唔會再受傷）
+// 關卡一半有支大旗：拉低支旗 → 答 5 題，答啱 4 題後面道閘先開（唔夠就再試，答錯嘅題目排先再問）；過咗支旗就係記錄點
+// 守門大怪獸要踩 3 下，打敗佢閘門先會開；行到金鐘就過關，剩低幾多粒心就有幾多粒星
 let WD=null,HERO=null,LV=null;
-const P={x:0,y:0,vx:0,vy:0,on:false,onMv:null,face:1,coy:0,buf:0,jumping:false,boost:false,inv:0,hp:HP,gems:0,safe:{x:0,y:3},cp:{x:0,y:3},ctl:true,dead:false,sq:0};
+const P={x:0,y:0,vx:0,vy:0,on:false,onMv:null,face:1,coy:0,buf:0,jumping:false,boost:false,inv:0,hp:HP,gems:0,safe:{x:0,y:3},cp:{x:0,y:3},ctl:true,dead:false,sq:0,oy:0,kb:0,down:false};
 const HERO_POW=['POW!','BAM!','SMASH!','WHAM!','BOOM!'],FOE_POW=['OUCH!','BONK!','OOF!'];
 const ATKS=['atk','combo','upper','slam'];
 const alive=my=>LV&&my===LV.token&&G.screen==='level';
@@ -13634,7 +13664,7 @@ function loadLevel(i){
   if(WD){if(HERO&&HERO.root.parent)HERO.root.parent.remove(HERO.root);disposeScene(WD.sc);}
   FX.clear();TW.length=0;$('#pow').innerHTML='';
   const L=LEVELS[i];WD=buildLevel(L);gemAssets();
-  LV={i,L,t:0,token:(LV?LV.token:0)+1,mons:[],gems:[],hearts:[],springs:[],movers:[],cps:[],goal:null,boss:null,done:false,retry:[],used:new Set(),gemIM:null,met:0};
+  LV={i,L,t:0,token:(LV?LV.token:0)+1,mons:[],gems:[],hearts:[],springs:[],movers:[],cps:[],goal:null,boss:null,mid:null,done:false,retry:[],used:new Set(),gemIM:null};
   let start={x:3.5,y:3};
   for(const e of L.ents){
     if(e.t==='start')start={x:e.x,y:e.y};
@@ -13643,18 +13673,21 @@ function loadLevel(i){
     else if(e.t==='spring'){const s=springMesh();s.g.position.set(e.x,e.y,0);WD.sc.add(s.g);LV.springs.push({...s,x:e.x,y:e.y,ty:e.y+.65,k:0});}
     else if(e.t==='mon')spawnMon(e);
     else if(e.t==='cp'){const f=flagMesh();f.g.position.set(e.x,e.y,-.7);WD.sc.add(f.g);LV.cps.push({x:e.x,y:e.y,f,on:false});}
+    else if(e.t==='mid'){const f=bigFlagMesh();f.g.position.set(e.x,e.y,0);WD.sc.add(f.g);LV.mid={x:e.x,y:e.y,f,state:'up',warned:false,gate:null};}
     else if(e.t==='goal'){const b=bellMesh();b.g.position.set(e.x,e.y,0);WD.sc.add(b.g);LV.goal={x:e.x,y:e.y,...b,swing:0};}
     else if(e.t==='mover'){const m=moverMesh(WD,e.w);WD.sc.add(m);LV.movers.push({...e,m,px:e.x+e.w/2,py:e.y,top:e.y,ph:0,ddx:0,ddy:0});}}
+  if(LV.mid)LV.mid.gate=WD.gates.find(g=>g.mid)||null;
   if(LV.gems.length){const im=new THREE.InstancedMesh(GEMGEO,GEMMAT,LV.gems.length);im.castShadow=true;im.frustumCulled=false;WD.sc.add(im);LV.gemIM=im;}
   if(!HERO)HERO=makeHero();HERO.root.scale.setScalar(1);WD.sc.add(HERO.root);
-  Object.assign(P,{x:start.x,y:start.y,vx:0,vy:0,on:true,onMv:null,face:1,coy:0,buf:0,jumping:false,boost:false,inv:0,hp:HP,gems:0,safe:{...start},cp:{...start},ctl:true,dead:false,sq:0});
+  Object.assign(P,{x:start.x,y:start.y,vx:0,vy:0,on:true,onMv:null,face:1,coy:0,buf:0,jumping:false,boost:false,inv:0,hp:HP,gems:0,safe:{...start},cp:{...start},ctl:true,dead:false,sq:0,oy:start.y,kb:0,down:false});
+  document.body.classList.remove('boss');
   HERO.lock=false;HERO.setFace(1,true);HERO.root.position.set(P.x,P.y,0);HERO.root.visible=true;HERO.play('idle',{fade:0,restart:true});
   Object.assign(CAM,{look:1.8,zoom:1,battle:null,shake:0});CAM.x=CAM.tx=P.x+1.8;CAM.y=CAM.ty=P.y+1.4;camClamp(true);
   heartsHUD();gemsHUD();$('#hName').textContent=`第 ${i+1} 關・${L.n}`;renderer.toneMappingExposure=WD.th.exp;
   moversStep(0);camUpdate(0);}
 function spawnMon(e){const t=MT[e.m],boss=!!e.boss,k=boss?(e.m==='m7'?1.12:1.5):1,mm=makeMon(e.m,k);mm.bpos={};for(const n in mm.parts)mm.bpos[n]=mm.parts[n].position.clone();
-  const M={e,id:e.m,T:t,boss,hp:e.hp||(boss?2:1),x:e.x,y:e.y,x0:e.x,y0:e.y,vx:0,vy:0,dir:-1,hw:t.w*k/2,h:t.hh*k,k,mm,alive:true,t:Math.random()*5,
-    beh:e.leap?'leap':boss?(t.beh==='fly'?'bossfly':'boss'):t.beh,on:false,jt:sr(1,2.5),walk:0,roar:0,stun:0,yaw:-1,tilt:0,spin:0,sc:1,state:''};
+  const M={e,id:e.m,T:t,boss,hp:e.hp||(boss?3:1),x:e.x,y:e.y,x0:e.x,y0:e.y,vx:0,vy:0,dir:-1,hw:t.w*k/2,h:t.hh*k,k,mm,alive:true,t:Math.random()*5,
+    beh:e.leap?'leap':boss?(t.beh==='fly'?'bossfly':'boss'):t.beh,on:false,jt:sr(1,2.5),walk:0,roar:0,stun:0,yaw:-1,tilt:0,spin:0,sc:1,sq:0,cd:0,rage:0,state:''};
   M.hpMax=M.hp;if(e.fy)M.y=M.y0=e.fy;if(M.beh==='leap')M.jt=sr(.5,1.5);
   mm.root.position.set(M.x,M.y,0);WD.sc.add(mm.root);LV.mons.push(M);if(boss)LV.boss=M;return M;}
 
@@ -13672,12 +13705,13 @@ const floorAt=(x,y)=>{const ch=tileAt(WD,Math.floor(x),Math.floor(y-.5));return 
 /* ---------- 每格物理 ---------- */
 function moversStep(h){for(const m of LV.movers){m.ph+=h;const k=.5-.5*Math.cos(m.ph/m.T*Math.PI*2),nx=m.x+m.w/2+m.dx*k,ny=m.y+m.dy*k;m.ddx=nx-m.px;m.ddy=ny-m.py;m.px=nx;m.py=ny;m.top=ny;m.m.position.set(nx,ny-.18,0);}}
 function heroStep(h){if(!Number.isFinite(P.x)||!Number.isFinite(P.y)||!Number.isFinite(P.vx)||!Number.isFinite(P.vy))respawn(P.safe);   // 保險：數值出錯就放返去安全位
+  P.oy=P.y;                              // 呢一步之前隻腳嘅高度（踩頭判定用）
   const B={x:P.x,y:P.y,hw:PHY.hw,h:PHY.h};
   // 企喺地上，升降台由腳底升上嚟：托住佢一齊升
   if(!P.onMv&&P.on)for(const m of LV.movers)if(m.ddy>0&&P.x+PHY.hw*.8>m.px-m.w/2&&P.x-PHY.hw*.8<m.px+m.w/2&&P.y>=m.top-m.ddy-.05&&P.y<=m.top+.02){P.onMv=m;break;}
   // 企喺郁動平台：跟住郁
   if(P.onMv){const m=P.onMv;const c=collideX(B,P.x+m.ddx);P.x=c.x;B.x=P.x;P.y=m.top;B.y=P.y;}
-  const ax=P.ctl?(KEY.r?1:0)-(KEY.l?1:0):0;
+  const ax=P.ctl&&P.kb<=0?(KEY.r?1:0)-(KEY.l?1:0):0;   // kb：俾怪獸撞到彈開嗰陣，一陣唔郁得
   if(ax){if(P.vx*ax<0)P.vx+=ax*PHY.fric*h;P.vx+=ax*(P.on?PHY.accG:PHY.accA)*h;if(ax!==P.face){P.face=ax;HERO.setFace(ax);}}
   else if(P.on){const f=PHY.fric*h;P.vx=Math.abs(P.vx)<=f?0:P.vx-sgn(P.vx)*f;}
   else P.vx*=1-1.2*h;
@@ -13706,15 +13740,17 @@ function heroStep(h){if(!Number.isFinite(P.x)||!Number.isFinite(P.y)||!Number.is
   if(P.on&&!P.onMv&&floorAt(P.x-PHY.hw+.05,P.y)&&floorAt(P.x+PHY.hw-.05,P.y))P.safe={x:P.x,y:P.y};}
 function springHit(s){P.y=s.ty;P.vy=PHY.spring;P.boost=true;P.jumping=false;P.on=false;P.onMv=null;P.coy=0;s.k=1;springSfx();HERO.play('jump',{once:true,restart:true,fade:.05});}
 function monStep(M,h){if(!M.alive||M.state||M.dying)return;if(Math.abs(M.x-P.x)>28)return;
-  M.t+=h;if(M.stun>0)M.stun-=h;const sp=M.T.sp;
+  M.t+=h;if(M.stun>0)M.stun-=h;if(M.cd>0)M.cd-=h;const sp=M.T.sp;
   const B={x:M.x,y:M.y,hw:M.hw,h:M.h};
-  if(M.beh==='fly'||M.beh==='bossfly'){const R=M.beh==='fly'?3.5:1.2;if(Math.abs(M.x-M.x0)>R&&sgn(M.x-M.x0)===M.dir)M.dir*=-1;M.vx=M.stun>0?0:M.dir*sp*(M.beh==='fly'?1:.4);
+  if(M.beh==='bossfly'&&!M.roared&&Math.abs(P.x-M.x)<11)bossMeet(M);
+  if(M.beh==='fly'||M.beh==='bossfly'){const R=M.beh==='fly'?3.5:1.2+M.rage*.6;if(Math.abs(M.x-M.x0)>R&&sgn(M.x-M.x0)===M.dir)M.dir*=-1;M.vx=M.stun>0?0:M.dir*sp*(M.beh==='fly'?1:.4+M.rage*.18);
     const c=collideX(B,M.x+M.vx*h);if(c.hit)M.dir*=-1;M.x=c.x;M.y=M.y0+Math.sin(M.t*1.8)*(M.beh==='fly'?.7:.4);if(M.beh==='bossfly')M.dir=sgn(P.x-M.x)||-1;return;}
   if(M.beh==='leap'){if(M.y<=M.y0+.01&&M.vy<=0){M.y=M.y0;M.vy=0;M.jt-=h;if(M.jt<=0){M.vy=15.5;M.jt=sr(1.5,2.4);splash(M.x,1.1);}}
     else{const above=M.y>1.1;M.vy-=30*h;M.y+=M.vy*h;if(above&&M.y<=1.1)splash(M.x,1.1);if(M.y<M.y0){M.y=M.y0;M.vy=0;}}M.dir=sgn(P.x-M.x)||-1;return;}
   let s=sp;
   if(M.beh==='charge'){const d=P.x-M.x;if(Math.abs(d)<9&&Math.abs(P.y-M.y)<3&&P.inv<=0){M.dir=sgn(d);s=sp*2.4;if(!M.charging){M.charging=true;M.roar=.9;roarSfx(M.id);}}else M.charging=false;}
-  if(M.beh==='boss'){const d=P.x-M.x;if(Math.abs(d)<11){if(!M.roared){M.roared=true;M.roar=1.4;roarSfx(M.id);toast(`打敗${M.T.n}，閘門先會打開！`,3200);}M.dir=sgn(d)||-1;s=Math.abs(M.x-M.x0)<1.4||sgn(M.x0-M.x)===M.dir?sp*.45:0;}else{s=sp*.3;if(Math.abs(M.x-M.x0)>1.2&&sgn(M.x-M.x0)===M.dir)M.dir*=-1;}}
+  // 守門大怪獸：見到主角就行埋嚟（只喺原位左右 2.5 格內），俾人踩中一下就嬲啲、行快啲
+  if(M.beh==='boss'){const d=P.x-M.x;if(Math.abs(d)<11){if(!M.roared)bossMeet(M);M.dir=sgn(d)||-1;s=Math.abs(M.x-M.x0)<2.5||sgn(M.x0-M.x)===M.dir?sp*(.5+M.rage*.2):0;}else{s=sp*.3;if(Math.abs(M.x-M.x0)>1.2&&sgn(M.x-M.x0)===M.dir)M.dir*=-1;}}
   if(M.stun>0)s=0;
   if(M.on&&M.beh!=='boss'){if(!floorAt(M.x+M.dir*(M.hw+.15),M.y)){M.dir*=-1;}
     else if(!M.charging&&Math.abs(M.x-M.x0)>6&&sgn(M.x-M.x0)===M.dir)M.dir*=-1;}
@@ -13729,8 +13765,11 @@ function physStep(h){moversStep(h);if(!P.dead)heroStep(h);else{P.vy=Math.max(P.v
 
 /* ---------- 撞到嘢 ---------- */
 function checks(){const cx=P.x,cy=P.y+.9;
-  if(P.inv<=0&&!G.battle)for(const M of LV.mons){if(!M.alive||M.dying||M.state)continue;const mh=M.h*.92;
-    if(Math.abs(P.x-M.x)<PHY.hw+M.hw*.82&&P.y<M.y+mh&&P.y+PHY.h*.95>M.y+.05){battle(M);return;}}
+  if(!G.battle&&!P.down)for(const M of LV.mons){if(!M.alive||M.dying)continue;if(touchMon(M))break;}
+  // 中途大旗：行近先提一提；掂到旗杆（或者跳咗過去）就要拉旗答題
+  const F=LV.mid;if(F&&F.state==='up'&&!G.battle&&!P.down){
+    if(!F.warned&&F.x-P.x<13){F.warned=true;toast('前面有支大旗：拉低佢，要答 5 題！',3600);if(LV.i===0)say('前面有支大旗，去拉低佢！');}
+    if(P.x>F.x-.48){flagPull(F);return;}}
   for(const g of LV.gems)if(g.on&&Math.abs(g.x-cx)<.75&&Math.abs(g.y-cy)<1.1){g.on=false;P.gems++;gemsHUD();gemSfx();FX.burst(WD.sc,'star',g.x,g.y,.3,6,{col:0x9dffc8,speed:3,life:.4,size:.35,add:true});}
   for(const o of LV.hearts)if(o.on&&Math.abs(o.x-cx)<.8&&Math.abs(o.y-cy)<1.2){o.on=false;WD.sc.remove(o.m);gainHeart(o.x,o.y);}
   for(const c of LV.cps)if(!c.on&&Math.abs(c.x-P.x)<.9&&P.y>c.y-1&&P.y<c.y+4){c.on=true;c.f.fm.map=flagTex(true);c.f.fm.needsUpdate=true;P.cp={x:c.x,y:c.y};cpSfx();toast('記錄點！跌低咗會喺度再出發',2600);
@@ -13750,60 +13789,65 @@ function bumpBlock({tx,ty}){const ch=tileAt(WD,tx,ty),key=tx+','+ty,b=WD.blocks.
     else{popItem(HEARTGEO,HEARTMAT,tx+.5,ty+1);gainHeart(tx+.5,ty+1.2);}return;}
   bumpSfx();FX.burst(WD.sc,'puff',tx+.5,ty,0,4,{col:0xd9d2c4,speed:1.5,life:.4,size:.4,grow:1.6,drag:3});}
 function popItem(geo,mat,x,y){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,0);WD.sc.add(m);tween(600,k=>{m.position.y=y+Math.sin(k*Math.PI)*1.6;m.rotation.y=k*12;m.scale.setScalar(1-k*k*.6);}).then(()=>{WD.sc.remove(m);FX.burst(WD.sc,'star',x,y+.4,.3,6,{col:0xfff3a0,speed:3,life:.4,size:.35,add:true});});}
-async function hazard(kind){if(P.dead||LV.done)return;const my=LV.token;P.dead=true;P.ctl=false;P.onMv=null;hurtSfx();
+async function hazard(kind){if(P.dead||P.down||LV.done||G.battle)return;const my=LV.token;P.dead=true;P.ctl=false;P.onMv=null;hurtSfx();
   if(kind==='lava'){P.vy=11;FX.burst(WD.sc,'dot',P.x,P.y+.5,.5,22,{col:0xff7a2a,speed:5,vy:3,g:10,life:.8,size:.35,add:true});}
   else if(kind==='water'){splash(P.x,1.1);P.vy=Math.min(P.vy,-4);}
   P.hp--;heartsHUD(P.hp);await sleep(900);if(!alive(my))return;
   if(P.hp<=0){await heroDown();return;}
   respawn(P.safe);P.inv=2;}
-function respawn(pt){Object.assign(P,{x:pt.x,y:pt.y,vx:0,vy:0,on:true,onMv:null,dead:false,ctl:true,jumping:false,boost:false});HERO.root.position.set(P.x,P.y,0);HERO.play('idle',{restart:true,fade:0});
+function respawn(pt){Object.assign(P,{x:pt.x,y:pt.y,vx:0,vy:0,on:true,onMv:null,dead:false,ctl:true,jumping:false,boost:false,kb:0,oy:pt.y});HERO.root.position.set(P.x,P.y,0);HERO.play('idle',{restart:true,fade:0});
   CAM.tx=P.x+CAM.look;CAM.ty=P.y+1.4;FX.burst(WD.sc,'puff',P.x,P.y+.9,.3,10,{col:0xffffff,speed:2.5,life:.6,size:.9,grow:1.8,drag:2});}
-async function heroDown(){const my=LV.token;P.ctl=false;P.inv=99;padReset();HERO.lock=true;HERO.play('hurt',{once:true,restart:true});
+// 冇晒心：喺記錄點（過咗大旗就喺大旗）再嚟，心心補返滿
+async function heroDown(){if(P.down)return;const my=LV.token;P.down=true;P.ctl=false;P.inv=99;padReset();HERO.lock=true;HERO.play('hurt',{once:true,restart:true});
   await banner('唔緊要！<small>喺記錄點再嚟過~1small>',1600);say('唔緊要，再嚟過！');await fade(true);if(!alive(my)){$('#fade').classList.remove('on');return;}
-  P.hp=HP;heartsHUD();HERO.lock=false;respawn(P.cp);P.inv=1.6;camClamp(true);CAM.x=CAM.tx;CAM.y=CAM.ty;await fade(false);}
+  P.hp=HP;heartsHUD();HERO.lock=false;respawn(P.cp);P.down=false;P.inv=1.6;camClamp(true);CAM.x=CAM.tx;CAM.y=CAM.ty;await fade(false);}
 
-/* ---------- 遇到怪獸：答題 ---------- */
+/* ---------- 怪獸：跳上去踩頭就打飛佢；由側面撞到就扣 1 粒心 ---------- */
 function monName(M){return M.boss?(M.id==='m7'?'大魔王'+M.T.n:'守門'+M.T.n):M.T.n;}
-function battleBar(M,res,cur){$('#bName').innerHTML=monName(M)+(M.hpMax>1?' '+Array.from({length:M.hpMax},(_,k)=>IC('heart',k<M.hp?'':'off')).join(''):'');
-  $('#bDots').innerHTML=Array.from({length:QN},(_,k)=>`<i class="${k<res.length?(res[k]?'ok':'no'):k===cur?'cur':''}">~1i>`).join('');
-  $('#bTip').innerHTML=`答啱 <b>${NEED}~1b> 題就贏（${res.filter(Boolean).length}／${NEED}）`;}
-async function battle(M){if(G.battle||LV.done||P.dead)return;const my=LV.token;G.battle=true;padReset();document.body.classList.add('battle');
-  M.state='battle';M.vx=0;P.vx=0;if(P.vy>0)P.vy=0;
-  const dir=sgn(M.x-P.x)||1;if(P.face!==dir){P.face=dir;HERO.setFace(dir);}M.dir=-dir;
-  // 主角企返喺地上（喺半空撞到就慢慢落返地）
-  const gy=groundBelow(P.x,P.y);CAM.battle={x:(P.x+M.x)/2,y:Math.max(gy,M.y)+1.3};
-  HERO.lock=true;HERO.play('roar',{once:true,restart:true,fade:.1});roarSfx(M.id);M.roar=1.5;
-  if(P.y>gy+.01){const y0=P.y;tween(300,k=>{P.y=y0+(gy-y0)*easeI(k);});}P.on=true;P.onMv=null;
-  const nm=monName(M);LV.met++;
-  await banner(`${nm}！<small>答啱 ${NEED} 題就打飛佢！~1small>`,1400);if(!alive(my))return;
-  say(LV.met<=2||M.boss?`${nm}！答啱兩題，就打飛佢！`:`${nm}！`);
-  let result='lose';
-  while(true){const ok=await quizRound(M,my);if(ok===null)return;
-    if(ok>=NEED){await heroAttack(M,ok,my);if(!alive(my))return;M.hp--;
-      if(M.hp<=0){await monDefeat(M,my);if(!alive(my))return;result='win';break;}
-      battleBar(M,[],-1);$('#battle').classList.remove('hidden');await banner(`打中咗！<small>${nm}仲有 ${M.hp} 粒心~1small>`,1500);if(!alive(my))return;say('再嚟！');continue;}
-    await monAttack(M,ok,my);if(!alive(my))return;break;}
-  CAM.battle=null;document.body.classList.remove('battle');$('#battle').classList.add('hidden');HERO.lock=false;
-  if(result==='lose'){if(P.hp<=0){G.battle=false;M.state='';M.stun=2;await heroDown();return;}
-    M.state='';M.stun=2.4;P.inv=2.6;P.vx=-dir*9;P.vy=9;P.on=false;P.boost=true;}
-  else{P.inv=.5;if(M.boss)await openGate();}
-  G.battle=false;}
+// 由上面落（或者隻腳已經喺怪獸上半身）＝踩頭；細路易啲踩中，所以判定寬鬆少少
+function touchMon(M){const mh=M.h*.92,top=M.y+mh;
+  if(Math.abs(P.x-M.x)>=PHY.hw+M.hw*.86||P.y>=top||P.y+PHY.h*.95<=M.y+.05)return false;
+  if(P.vy<=1&&(P.oy>=top-.32||P.y>=M.y+mh*.5)){if(M.cd>0)bounceOff();else stomp(M);return true;}
+  if(M.cd>0||P.inv>0)return false;      // 大怪獸啱啱俾人踩完／主角閃緊：唔會撞親
+  heroHit(M);return true;}
+function bounceUp(){P.vy=KEY.j?17.5:12.5;P.jumping=!!KEY.j;P.boost=false;P.on=false;P.onMv=null;P.coy=0;P.buf=0;HERO.play('jump',{once:true,restart:true,fade:.05});}
+function bounceOff(){bounceUp();bumpSfx();FX.burst(WD.sc,'puff',P.x,P.y,.3,5,{col:0xe8e0d0,speed:2,life:.4,size:.5,grow:1.6,drag:3});}
+function stomp(M){const dir=sgn(M.x-P.x)||P.face||1;bounceUp();
+  smashSfx();CAM.shake=Math.max(CAM.shake,M.boss?.5:.32);powFx(M.x,M.y+M.h*.8,pick(HERO_POW),true);
+  FX.burst(WD.sc,'star',M.x,M.y+M.h*.9,.6,12,{col:0xfff3a0,speed:5,life:.45,size:.45,add:true});
+  if(M.boss){bossHit(M);return;}
+  M.dying=true;M.vx=0;P.gems+=3;gemsHUD();gemSfx();plusFx(M.x,M.y+M.h+.8,'+3');squashMon(M,dir);}
+// 踩扁 → 轉住圈飛走
+async function squashMon(M,dir){const my=LV.token;M.roar=.6;roarSfx(M.id);
+  await tween(150,k=>{M.sq=k;});if(!alive(my))return;await wait(120);if(!alive(my))return;popSfx();
+  const x0=M.x,y0=M.y;await tween(650,k=>{M.sq=1-k;M.x=x0+dir*4*k;M.y=y0+Math.sin(k*Math.PI)*2.2-k*1.2;M.spin=k*Math.PI*3;M.sc=1-k*.7;});if(!alive(my))return;
+  FX.burst(WD.sc,'puff',M.x,M.y+.5,.5,10,{col:0xffffff,speed:2.5,life:.6,size:1,grow:2,drag:2});M.alive=false;WD.sc.remove(M.mm.root);}
+function heroHit(M){const dir=sgn(P.x-M.x)||-P.face||1;
+  hurtSfx();HERO.play('hurt',{once:true,restart:true,fade:.05});powFx(P.x,P.y+1.3,pick(FOE_POW),false);CAM.shake=Math.max(CAM.shake,.4);
+  M.roar=.8;if(!M.boss){M.dir=-dir;M.stun=.5;}            // 怪獸撞完轉身行開
+  P.hp--;heartsHUD(P.hp);P.vx=dir*8.5;P.vy=9;P.on=false;P.onMv=null;P.jumping=false;P.boost=false;P.kb=.32;P.inv=2;
+  if(P.hp<=0)heroDown();
+  else if(!LV.hurtTip){LV.hurtTip=true;toast('小心！跳上去踩佢個頭先打得低佢',3000);}}
+
+/* ---------- 守門大怪獸：踩 3 下（M.hp），上面條對戰列顯示仲有幾粒心 ---------- */
+function bossBar(M){$('#bName').innerHTML=monName(M)+' '+Array.from({length:M.hpMax},(_,k)=>IC('heart',k<M.hp?'':'off')).join('');
+  $('#bDots').innerHTML='';$('#bTip').innerHTML='跳上去<b>踩佢個頭~1b>！';$('#battle').classList.remove('hidden');document.body.classList.add('boss');}
+function bossMeet(M){M.roared=true;M.roar=1.4;roarSfx(M.id);bossBar(M);
+  toast(`跳上去踩${monName(M)}個頭，踩 ${M.hp} 下閘門先會開！`,3800);say(`${monName(M)}！跳上去踩佢個頭！`);}
+function bossHit(M){M.hp--;flash(M,1);M.roar=1.2;roarSfx(M.id);bossBar(M);
+  if(M.hp<=0){M.dying=true;bossDown(M);return;}
+  M.cd=1.3;M.stun=1.1;M.rage++;say(M.hp===1?'再踩一下！':`再踩${M.hp}下！`);}
+async function bossDown(M){const my=LV.token;G.battle=true;padReset();document.body.classList.add('battle');
+  const d=sgn(M.x-P.x)||1;if(P.face!==d){P.face=d;HERO.setFace(d);}
+  P.vx=0;P.vy=0;P.onMv=null;P.jumping=false;P.boost=false;HERO.lock=true;HERO.play('fall',{fade:.1});
+  const gy=groundBelow(P.x,P.y);if(P.y>gy+.01){const y0=P.y;tween(380,k=>{P.y=y0+(gy-y0)*easeI(k);}).then(()=>{if(alive(my))landSfx();});}P.on=true;
+  await sleep(450);if(!alive(my))return;$('#battle').classList.add('hidden');document.body.classList.remove('boss');
+  await monDefeat(M,my);if(!alive(my))return;
+  const g=WD.gates.find(o=>!o.mid&&!o.open);
+  if(g){banner('閘門打開咗！<small>去搵金鐘！~1small>',1500);say('閘門打開咗！去搵金鐘！');await openGate(g);if(!alive(my))return;}
+  document.body.classList.remove('battle');HERO.lock=false;P.inv=.5;G.battle=false;}
 function groundBelow(x,y){for(let ty=Math.floor(y+.01);ty>=0;ty--){const ch=tileAt(WD,Math.floor(x),ty-1),ch2=tileAt(WD,Math.floor(x-PHY.hw+.05),ty-1),ch3=tileAt(WD,Math.floor(x+PHY.hw-.05),ty-1);
   if([ch,ch2,ch3].some(c=>SOLID.has(c)||c==='-'))return ty;}for(const m of LV.movers)if(Math.abs(x-m.px)<m.w/2+.3&&m.top<=y+.05)return m.top;return y;}
-async function quizRound(M,my){const cats=shuffle(['chi','eng','math','logic']),re=LV.retry.splice(0,QN);
-  const plan=re.map(q=>({retry:q})).concat(cats.slice(0,QN-re.length).map(c=>({cat:c})));
-  const res=[];battleBar(M,res,0);$('#battle').classList.remove('hidden');G.quiet=true;HERO.play('idle',{fade:.25});
-  for(let k=0;k<QN;k++){battleBar(M,res,k);const r=await askOne(plan[k],lvlOf(LV.i),LV.used);if(!alive(my)){G.quiet=false;return null;}res.push(r.ok);if(!r.ok)LV.retry.push(r.q);battleBar(M,res,k+1);}
-  G.quiet=false;await sleep(350);$('#battle').classList.add('hidden');return res.filter(Boolean).length;}
-async function heroAttack(M,ok,my){const dir=sgn(M.x-P.x)||1,clip=pick(ATKS);
-  await banner(`答啱 ${ok} 題！<small>${pick(['綠巨人，出拳！','打飛佢！','超級大力！'])}~1small>`,1000);if(!alive(my))return;
-  say(pick(['打飛佢！','好嘢！出招！','大力打！']));
-  const x0=P.x,x1=M.x-dir*(M.hw+PHY.hw+.2);HERO.play('run',{speed:1.7,fade:.08});await tween(280,k=>{P.x=x0+(x1-x0)*easeIO(k);});if(!alive(my))return;
-  HERO.play(clip,{once:true,restart:true,fade:.06});swooshSfx();await wait(clip==='combo'?120:clip==='slam'?180:230);if(!alive(my))return;
-  smashSfx();CAM.shake=.55;powFx(M.x,M.y+M.h*.6,pick(HERO_POW),true);flash(M,1);
-  FX.burst(WD.sc,'star',M.x-dir*.3,M.y+M.h*.55,.8,16,{col:0xfff3a0,speed:6,life:.5,size:.5,add:true});
-  if(clip==='slam')FX.burst(WD.sc,'puff',M.x,M.y+.1,.5,10,{col:0xe0d6c4,speed:3.5,life:.6,size:.9,grow:2,flat:.25,drag:2.5});
-  const mx=M.x;await tween(420,k=>{M.x=mx+dir*1.1*easeO(k);M.tilt=Math.sin(k*Math.PI)*.45;});await wait(380);}
 async function monDefeat(M,my){const dir=sgn(M.x-P.x)||1;M.dying=true;M.roar=1;roarSfx(M.id);
   banner(M.boss?`K.O.!<small>打敗咗${monName(M)}！~1small>`:'K.O.!',1200,'ko');
   const x0=M.x,y0=M.y;await tween(900,k=>{M.x=x0+dir*7*k;M.y=y0+Math.sin(k*Math.PI)*4+k*2.5;M.spin=k*Math.PI*4;M.sc=1-k*.75;});
@@ -13811,15 +13855,47 @@ async function monDefeat(M,my){const dir=sgn(M.x-P.x)||1;M.dying=true;M.roar=1;r
   M.alive=false;WD.sc.remove(M.mm.root);
   const n=M.boss?5:3;P.gems+=n;gemsHUD();gemSfx();plusFx(P.x,P.y+2.4,'+'+n);confetti(M.boss?90:40);
   HERO.play('win',{fade:.12});say(pick(PRAISE));await wait(1100);HERO.play('idle',{fade:.2});}
-async function monAttack(M,ok,my){const dir=sgn(P.x-M.x)||1;
-  await banner(`答啱 ${ok} 題<small>小心呀！${M.T.n}攻擊！~1small>`,1200);if(!alive(my))return;say('唔緊要，小心呀！');
-  const x0=M.x;M.roar=1.2;roarSfx(M.id);await tween(240,k=>{M.x=x0+dir*.9*Math.sin(k*Math.PI/2);});
-  hurtSfx();HERO.play('hurt',{once:true,restart:true,fade:.05});powFx(P.x,P.y+1.3,pick(FOE_POW),false);CAM.shake=.45;
-  P.hp--;heartsHUD(P.hp);await tween(320,k=>{M.x=x0+dir*.9*(1-k);});await wait(450);}
 function flash(M,k){for(const m of M.mm.mats){m.emissive.setRGB(1,1,1);m.emissiveIntensity=k*1.6;}M.flash=k;}
-async function openGate(){const g=WD.gates.find(o=>!o.open);if(!g)return;g.open=1;for(let y=g.y;y<LH;y++)WD.grid[y][g.x]=' ';
-  gateSfx();CAM.shake=.35;banner('閘門打開咗！<small>去搵金鐘！~1small>',1500);say('閘門打開咗！去搵金鐘！');
+async function openGate(g){if(!g||g.open)return;g.open=1;for(let y=g.y;y<LH;y++)WD.grid[y][g.x]=' ';
+  gateSfx();CAM.shake=Math.max(CAM.shake,.35);
   const y0=g.bars.position.y;await tween(1700,k=>{g.bars.position.y=y0+(g.h+1.5)*easeIO(k);});}
+
+/* ---------- 中途大旗：拉低支旗 → 答 5 題，答啱 4 題後面道閘先開 ---------- */
+function quizBar(res,cur){$('#bName').textContent='大旗挑戰';
+  $('#bDots').innerHTML=Array.from({length:QN},(_,k)=>`<i class="${k<res.length?(res[k]?'ok':'no'):k===cur?'cur':''}">~1i>`).join('');
+  $('#bTip').innerHTML=`答啱 <b>${NEED}~1b> 題先過到（${res.filter(Boolean).length}／${NEED}）`;}
+// 一輪 5 題：上一輪答錯嘅排先再問（答案位置重新洗過），之後中、英、數、邏輯各一題，再隨機加一題
+async function quizRound(my){const C=['chi','eng','math','logic'],cats=shuffle(C.slice()).concat([pick(C)]),re=LV.retry.splice(0,QN);
+  const plan=re.map(q=>({retry:q})).concat(cats.slice(0,QN-re.length).map(c=>({cat:c})));
+  const res=[];quizBar(res,0);$('#battle').classList.remove('hidden');G.quiet=true;HERO.play('idle',{fade:.25});
+  for(let k=0;k<QN;k++){quizBar(res,k);const r=await askOne(plan[k],lvlOf(LV.i),LV.used);if(!alive(my)){G.quiet=false;return null;}res.push(r.ok);if(!r.ok)LV.retry.push(r.q);quizBar(res,k+1);}
+  G.quiet=false;await sleep(500);$('#battle').classList.add('hidden');return res.filter(Boolean).length;}
+const flagSfx=()=>{osc('sine',1250,380,0,.8,.07);osc('triangle',900,300,.03,.75,.04);nz(.7,.04,'bandpass',2400,0,3);};
+const sayCap=(t,ms)=>Promise.race([say(t),sleep(ms)]);
+async function flagPull(F){if(G.battle||LV.done||P.dead||P.down)return;const my=LV.token;
+  G.battle=true;F.state='pull';padReset();document.body.classList.add('battle');$('#toast').classList.remove('show');
+  const gy=F.y,x0=P.x,x1=F.x-.58,air=P.y>gy+.3,fl=F.f;
+  P.vx=0;P.vy=0;P.onMv=null;P.jumping=false;P.boost=false;P.kb=0;if(P.face!==1){P.face=1;HERO.setFace(1);}HERO.lock=true;
+  CAM.battle={x:F.x+.6,y:gy+3.2,z:.86};
+  // 喺地面就跳起捉住支旗杆；喺半空就直接捉住。之後同支旗一齊滑落嚟
+  if(!air){HERO.play('jump',{once:true,restart:true,fade:.06});jumpSfx();await tween(240,k=>{P.x=x0+(x1-x0)*k;P.y=gy+1.7*easeO(k);});}
+  else await tween(150,k=>{P.x=x0+(x1-x0)*k;});
+  if(!alive(my))return;
+  HERO.play('fall',{fade:.08});flagSfx();const ys=P.y;
+  await tween(Math.max(750,Math.min(1200,(ys-gy)*190)),k=>{P.y=ys+(gy-ys)*k;fl.setH(fl.top+(fl.low-fl.top)*k);});if(!alive(my))return;
+  P.y=gy;P.on=true;landSfx();HERO.play('idle',{fade:.15});
+  await banner('拉低咗旗！<small>答 5 題，答啱 4 題先可以繼續~1small>',1600);if(!alive(my))return;
+  await sayCap('拉低咗旗！答五題，答啱四題，就可以繼續！',4500);if(!alive(my))return;
+  while(true){const ok=await quizRound(my);if(ok===null)return;if(ok>=NEED)break;
+    await banner(`答啱 ${ok} 題<small>要答啱 ${NEED} 題，再試一次！~1small>`,1800);if(!alive(my))return;
+    await sayCap(`答啱${ok}題，要答啱四題先過到，再試一次！`,4500);if(!alive(my))return;}
+  // 過咗：支旗變綠色升返上去（記錄點），閘門打開
+  F.state='done';fl.setDone();P.cp={x:F.x+1.2,y:gy};fanfare();confetti(80);HERO.play('win',{fade:.12});
+  P.gems+=5;gemsHUD();plusFx(P.x,P.y+2.4,'+5');
+  banner('過咗！<small>閘門打開喇，繼續冒險！~1small>',1700);say('好嘢！過咗喇！閘門打開喇！');
+  tween(1200,k=>fl.setH(fl.low+(fl.top-fl.low)*easeO(k)));
+  await openGate(F.gate);if(!alive(my))return;
+  CAM.battle=null;document.body.classList.remove('battle');HERO.lock=false;HERO.play('idle',{fade:.2});P.inv=1.2;G.battle=false;}
 
 /* ---------- 過關 ---------- */
 async function levelClear(){if(LV.done)return;const my=LV.token;LV.done=true;P.ctl=false;padReset();P.vx=0;
@@ -13843,7 +13919,7 @@ function animHero(dt){const H=HERO;
     if(LV.done)want='win';else if(P.dead)want='hurt';
     else if(!P.on){want=P.vy>0?'jump':'fall';once=want==='jump';}
     else if(Math.abs(P.vx)>.4){want='run';sp=clamp(Math.abs(P.vx)/PHY.run*1.35,.5,1.45);}
-    if(H.cur==='hurt'&&P.inv>1.9&&!P.dead)want='hurt';
+    if(P.kb>0||(H.cur==='hurt'&&P.inv>1.75&&P.inv<9&&!P.dead))want='hurt';
     H.play(want,{once:once||want==='hurt',speed:sp,fade:want==='run'||want==='idle'?.16:.1});}
   H.pivot.rotation.y+=(H.faceT-H.pivot.rotation.y)*Math.min(1,dt*12);
   H.mixer.update(dt);P.sq=Math.max(0,P.sq-dt*5);const s=Math.sin(P.sq*Math.PI)*.12;H.pivot.scale.set(1+s,1-s,1+s);
@@ -13863,19 +13939,20 @@ function animMon(M,dt){const mm=M.mm,p=mm.parts,b=mm.base,bp=mm.bpos,t=M.t+=(M.s
   // 面向
   const ty=M.dir>0?1:-1;M.yaw+=(ty-M.yaw)*Math.min(1,dt*7);mm.pivot.rotation.y=M.yaw*(Math.PI/2-.45);
   mm.pivot.rotation.z=M.spin?M.spin*-sgn(M.dir||1):-M.tilt*(M.dir>0?1:-1);M.tilt*=Math.max(0,1-dt*3);
-  mm.root.position.set(M.x,M.y,0);mm.root.scale.setScalar(M.sc);
+  mm.root.position.set(M.x,M.y,0);const q=M.sq;mm.root.scale.set(M.sc*(1+.4*q),M.sc*(1-.62*q),M.sc*(1+.4*q));   // sq：俾人踩扁
   if(M.flash>0){M.flash=Math.max(0,M.flash-dt*4);for(const m of mm.mats){if(M.flash>0)m.emissiveIntensity=M.flash*1.6;else{m.emissive.copy(m.userData.em0);m.emissiveIntensity=m.userData.ei0;}}}
-  mm.root.visible=Math.abs(M.x-CAM.x)<34;}
+  mm.root.visible=Math.abs(M.x-CAM.x)<34&&!(M.cd>0&&Math.floor(LV.t*14)%2===1);}   // 大怪獸俾人踩中：閃吓閃吓
 const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_s=new THREE.Vector3(),_e=new THREE.Euler();
 function updItems(dt,t){
   if(LV.gemIM){LV.gems.forEach((g,i)=>{if(!g.on)_m4.makeScale(0,0,0);else{_e.set(0,t*2.2+g.ph,0);_q.setFromEuler(_e);_v.set(g.x,g.y+Math.sin(t*2.5+g.ph)*.08,0);_s.setScalar(1);_m4.compose(_v,_q,_s);}LV.gemIM.setMatrixAt(i,_m4);});LV.gemIM.instanceMatrix.needsUpdate=true;}
   for(const o of LV.hearts)if(o.on){o.m.rotation.y=t*2;o.m.position.y=o.y+Math.sin(t*2.6)*.1;}
   for(const s of LV.springs){s.k=Math.max(0,s.k-dt*3);const c=1-.55*Math.sin(Math.min(1,s.k)*Math.PI*.5)*(s.k>.7?1:s.k/.7);s.coil.scale.y=.42*c;s.top.position.y=.16+.42*c+.07;}
   for(const c of LV.cps)c.f.wave(t+c.x,c.on?1:.35);
+  if(LV.mid)LV.mid.f.wave(t,LV.mid.state==='pull'?.35:1);
   for(const b of WD.blocks.values())if(b.bump>0){b.bump=Math.max(0,b.bump-dt*5);b.m.position.y=b.y+.5+Math.sin((1-b.bump)*Math.PI)*.3;}
   if(LV.goal){const g=LV.goal;g.swing=Math.max(0,g.swing-dt*.25);g.piv.rotation.z=Math.sin(t*6)*.38*g.swing;}}
 function camClamp(snap){const halfH=VIEW.h/2*CAM.zoom,halfW=halfH*VIEW.asp;CAM.tx=clamp(CAM.tx,halfW-.4,WD.W-halfW+.4);CAM.ty=clamp(CAM.ty,halfH-.2,LH+1.6-halfH);if(snap){CAM.x=CAM.tx;CAM.y=CAM.ty;}}
-function camUpdate(dt){const z=CAM.battle?.64:1;CAM.zoom+=(z-CAM.zoom)*Math.min(1,dt*3);
+function camUpdate(dt){const z=CAM.battle?(CAM.battle.z||.64):1;CAM.zoom+=(z-CAM.zoom)*Math.min(1,dt*3);
   if(CAM.battle){CAM.tx=CAM.battle.x;CAM.ty=CAM.battle.y;}
   else if(!P.dead){CAM.look+=(P.face*1.8-CAM.look)*Math.min(1,dt*2);CAM.tx=P.x+CAM.look;const fy=P.y+1.4;
     if(P.on)CAM.ty=fy;else if(fy>CAM.ty+2.2)CAM.ty=fy-2.2;else if(fy<CAM.ty-2.8)CAM.ty=fy+2.8;}
@@ -13883,7 +13960,7 @@ function camUpdate(dt){const z=CAM.battle?.64:1;CAM.zoom+=(z-CAM.zoom)*Math.min(
   CAM.shake=Math.max(0,CAM.shake-dt*1.6);const sh=CAM.shake*CAM.shake,sx=(Math.random()-.5)*sh*.9,sy=(Math.random()-.5)*sh*.9;
   camera.position.set(CAM.x+sx,CAM.y+2.6*CAM.zoom+sy,VIEW.dist*CAM.zoom);camera.lookAt(CAM.x+sx,CAM.y+sy,0);}
 function levelUpdate(dt){LV.t+=dt;const t=LV.t;
-  if(!G.battle&&!LV.done){let a=dt;while(a>1e-6&&!G.battle&&!LV.done){const h=Math.min(1/120,a);physStep(h);a-=h;}if(P.inv>0)P.inv-=dt;}
+  if(!G.battle&&!LV.done){let a=dt;while(a>1e-6&&!G.battle&&!LV.done){const h=Math.min(1/120,a);physStep(h);a-=h;}if(P.inv>0)P.inv-=dt;if(P.kb>0)P.kb-=dt;}
   else if(LV.done){P.vy=Math.max(P.vy-PHY.gFall*dt,-PHY.maxFall);const r=collideY({x:P.x,y:P.y,hw:PHY.hw,h:PHY.h},P.y+P.vy*dt);P.y=r.y;if(r.land)P.vy=0;}
   for(const M of LV.mons)if(M.alive)animMon(M,dt);animHero(dt);
   updItems(dt,t);updWorld(WD,dt,t);FX.update(dt);camUpdate(dt);}
@@ -13971,7 +14048,7 @@ async function selectNode(i,quiet=false){const u=unlockedMax();if(i>u){wrongSfx(
 async function revealNode(i){const t0=MAP.nodeT[i-1],t1=MAP.nodeT[i];await sleep(300);doorSfx();await tween(1300,k=>litPath(t0+(t1-t0)*k));refreshMap();const n=MAP.nodes[i].grp;
   popSfx();await tween(500,k=>{const s=1+Math.sin(k*Math.PI)*.5;n.scale.set(s,s,s);});toast('新關卡開咗！');say('新關卡開咗！');}
 // keepSay：開始掣啱啱先讀咗歡迎詞，唔好即刻剪咗佢（ver2 修正）
-function resetFlow(keepSay){if(LV)LV.token++;hideCard();if(!keepSay)stopSpeech();G.battle=false;G.quiet=false;G.paused=false;padReset();document.body.classList.remove('battle');
+function resetFlow(keepSay){if(LV)LV.token++;hideCard();if(!keepSay)stopSpeech();G.battle=false;G.quiet=false;G.paused=false;padReset();document.body.classList.remove('battle','boss');
   for(const id of ['#result','#pauseBox','#battle','#banner','#mapPanel'])$(id).classList.add('hidden');}
 async function goMap(target=-1,auto=false,keepSay=false){const my=++MAP.tok;G.busy=true;resetFlow(keepSay);
   await fade(true);if(my!==MAP.tok)return;
@@ -13994,7 +14071,7 @@ async function startLevel(i){if(G.busy)return;G.busy=true;const my=++MAP.tok;bli
   try{renderer.compile(WD.sc,camera);}catch(e){}
   await sleep(50);await fade(false);G.busy=false;
   banner(`第 ${i+1} 關<small>${LEVELS[i].n}~1small>`,1700);say(`第${i+1}關，${LEVELS[i].n}！`);
-  if(i===0&&!(SAVE.stars[0]>0))setTimeout(()=>{if(G.screen==='level'&&LV&&LV.i===0)toast('撞到怪獸要答 3 題，答啱 2 題就打飛佢！',4200);},2200);}
+  if(i===0&&!(SAVE.stars[0]>0))setTimeout(()=>{if(G.screen==='level'&&LV&&LV.i===0){toast('跳上去踩怪獸個頭，就可以打飛佢！',4200);say('跳上去踩怪獸個頭，就可以打飛佢！');}},2200);}
 // 地圖鏡頭：按畫面闊窄計返距離同中心，令 7 個關卡點全部喺畫面入面（上面留位畀分數，下面留位畀關卡資料）
 function mapFrame(){const asp=VIEW.asp;if(MAP.fit&&MAP.fit.asp===asp)return MAP.fit;
   const v=new THREE.Vector3(),X0=-.84,X1=.84,Y0=-.48,Y1=.78;let cx=-1.5,cz=2,d=.7;
@@ -14044,7 +14121,7 @@ $$('.mute').forEach(b=>b.onclick=()=>{G.muted=!G.muted;try{localStorage.setItem(
 $('#hPause').onclick=()=>{if(G.screen!=='level'||G.battle||!LV||LV.done||G.busy)return;blip();G.paused=true;padReset();pauseBox('暫停',true);};
 $('#pbGo').onclick=()=>{blip();$('#pauseBox').classList.add('hidden');G.paused=false;};
 $('#pbMap').onclick=()=>{blip();$('#pauseBox').classList.add('hidden');G.paused=false;goMap();};
-$('#mHelp').onclick=()=>{blip();pauseBox('點玩',false);say('撳左右掣行，撳跳掣跳。撞到怪獸要答三題，答啱兩題就打飛佢！');};
+$('#mHelp').onclick=()=>{blip();pauseBox('點玩',false);say('撳左右掣行，撳跳掣跳。跳上去踩怪獸個頭，就打飛佢！關卡中間拉低支大旗，答五題，答啱四題先可以繼續！');};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!DEBUG&&G.screen==='level'&&LV&&!G.battle&&!LV.done&&!G.busy&&!G.paused){G.paused=true;padReset();pauseBox('暫停',true);}});
 // 除錯：網址加 ?debug=1
 if(DEBUG){setInterval(()=>{const n=performance.now();if(G.ready&&n-lastT>200){let k=0;while(n-lastT>40&&k++<90)frame(lastT+33);}},50);
