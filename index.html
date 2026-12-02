@@ -2,8 +2,8 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="5">
-<meta name="game-size" content="000022014851">
+<meta name="game-version" content="6">
+<meta name="game-size" content="000022020620">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -226,7 +226,8 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 //   星球探險封面都有旁白；遊戲用封面嗰個語音（iPad 撳卡嗰下叫醒咗，一入遊戲即刻有聲；河馬大出走 ver9）
 // ver4（2026-11-30）迴轉壽司分關：每十題過一關，每關數字大啲，最大二十（河馬大出走 ver10）
 // ver5（2026-12-02）加第五款：綠巨人大冒險（橫向跳躍冒險，源碼喺 ../綠巨人大冒險，佢 ver2 識喺合輯入面玩）；封面五張卡
-const VERSION=5;
+// ver6（2026-12-03）城市大出走：河馬行快咗；一隻手指拖空地就推河馬行（隱形搖桿＋圓圈提示），快手掃一下、按住地下都會行（河馬大出走 ver11）
+const VERSION=6;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const URLP=new URLSearchParams(location.search);
@@ -3075,8 +3076,8 @@ setTimeout(coverSay,HUB?200:900);
 <head>
 <meta charset="utf-8">
 <script>window.HUB=(function(){try{var c=window.parent!==window&&parent.HUBCFG;return c?JSON.parse(JSON.stringify(c)):null;}catch(e){return null;}})();if(window.HUB){var d=document.documentElement;d.classList.add("hub");d.style.setProperty("--ldt",JSON.stringify(window.HUB.title||""));}~1script>
-<meta name="game-version" content="10">
-<meta name="game-size" content="000013854647">
+<meta name="game-version" content="11">
+<meta name="game-size" content="000013860220">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3308,6 +3309,12 @@ html.hub .ld{font-size:0}html.hub .ld::before{content:var(--ldt,'');font-size:34
 /* ver6 暖色暗角：疊喺 3D 畫面上面（喺所有按鈕下面），唔阻手 */
 #vig{position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:multiply;
   background:radial-gradient(ellipse 88% 80% at 50% 46%,rgba(255,255,255,0) 58%,rgba(170,96,62,.16) 84%,rgba(120,56,36,.3) 100%)}
+/* ver11 推河馬嘅圓圈：撳落嗰點做中心，白波波跟住手指（最多去到圈邊）；放手慢慢淡出 */
+#pushPad{position:fixed;left:0;top:0;width:var(--pr,160px);height:var(--pr,160px);margin:calc(var(--pr,160px)/-2) 0 0 calc(var(--pr,160px)/-2);z-index:4;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,.12) 70%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 0 0 1.5px rgba(120,80,50,.28),0 6px 18px rgba(110,70,40,.18);opacity:0;transition:opacity .22s}
+#pushPad.on{opacity:1;transition:opacity .08s}
+#pushPad i{position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#ffe9d6);box-shadow:0 4px 10px rgba(110,70,40,.3);
+  transform:translate(calc(-50% + var(--kx,0px)),calc(-50% + var(--ky,0px)))}
 
 :root{--jy:#80C241;--ink:#1f2a37;--card:rgba(255,255,255,.94);--shadow:0 18px 50px rgba(15,30,50,.28)}
 .num,.word,.tile{font-family:"Baloo 2","Arial Rounded MT Bold","PingFang HK",sans-serif}
@@ -3570,6 +3577,8 @@ html.hub .ld{font-size:0}html.hub .ld::before{content:var(--ldt,'');font-size:34
 <canvas id="c">~1canvas>
 ~2 ver6：四邊淡淡暖色暗角（似相機鏡頭），令畫面集中、暖啲 -->
 <div id="vig" aria-hidden="true">~1div>
+~2 ver11 推河馬：拖住空地嗰陣顯示嘅圓圈（隱形搖桿提示，唔會擋住手指） -->
+<div id="pushPad" aria-hidden="true"><i>~1i>~1div>
 <div id="loading"><div class="ldwrap"><div class="ldhippo">~1div><div class="ld">河馬大出走~1div><div class="ldbar"><i id="ldBar">~1i>~1div><div class="ld2 hidden" id="ldTx">~1div>~1div>~1div>
 
 ~2 主頁：揀玩具（冇字，撳圖就玩） -->
@@ -3738,7 +3747,8 @@ function say(text,lang='zh-HK',{rate=.95,pitch=1.1,force=false}={}){if(!SAY_ON)r
 // ver8（2026-11-30）迴轉壽司一入就係數字壽司（之前淨係壽司朗入面先有；主頁同河馬星球合輯入嚟係冇數字嘅）；iPad 第一句冇聲嘅話，第一下撳畫面補讀
 // ver9（2026-11-30）放喺河馬星球合輯入面，就用合輯封面嗰個語音：iPad 撳封面張卡嗰下已經叫醒咗，一入迴轉壽司即刻讀題；封面讀遊戲名唔會俾遊戲剪走
 // ver10（2026-11-30）數字壽司分關：每十題過一關（大字「過關！」、彩紙、旁白），每關數字大啲（2～5 → … → 16～20），最大二十；題目大過十用兩組十格
-const VERSION=10;
+// ver11（2026-12-03）家長話河馬行得太慢、小朋友推螢幕成日推唔郁：拖空地改做推河馬行（隱形搖桿＋圓圈提示，推遠啲就跑），快手掃一下向嗰邊行一段，按住地下即刻起步；行快四成、跑快兩成；兩隻手指先至移動鏡頭
+const VERSION=11;
 const SKEY='hippoTokyo.v1';
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const TOUCH=IOS||('ontouchstart' in window);
@@ -5532,7 +5542,7 @@ function placeItems(){const I=(t,x,z,ry=rand(0,TAU),y=0)=>spawnItem(t,x,y+.02,z,
 
 /* ======================= 河馬：控制、動畫、咬／放／擲／食／撞／打喊露 ======================= */
 const HS=.95;                 // 河馬大細
-const SPD={walk:2.1,run:5.0,swim:2.0};   // ver3：行慢啲、腳步真係踩實（gait.js）
+const SPD={walk:2.9,run:6.0,swim:2.4};   // ver3 行慢咗（腳步真係踩實，gait.js）；ver11 家長話太慢 → 行快四成、跑快兩成
 const HIPPO={root:null,model:null,mixer:null,acts:{},clips:{},body:null,col:null,yaw:Math.PI,held:null,one:null,state:'walk',idle:0,wet:0,swim:false,wasSwim:0,
   target:null,mouth:null,head:null,ground:true,hop:0,stuck:0,lunge:0,inp:{x:0,z:0,mag:0,run:false},speed:0,stepPh:0,len:3,r:.55,zc:0,zz:0,zzT:0,inWade:false,splashT:0};
 const _hq=new THREE.Quaternion(),_hm=new THREE.Matrix4(),_hm2=new THREE.Matrix4(),_hv=new THREE.Vector3(),_hv2=new THREE.Vector3(),_hfw=new THREE.Vector3();
@@ -5620,7 +5630,7 @@ function hipPre(dt){const H=HIPPO,b=H.body;
   if(im>.01){ty=Math.atan2(ix,iz);const err=angDiff(H.yaw,ty);const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),dx=ix/Math.hypot(ix,iz),dz=iz/Math.hypot(ix,iz);
     let mx=lerp(dx,fx,.55),mz=lerp(dz,fz,.55);const ml=Math.hypot(mx,mz)||1;mx/=ml;mz/=ml;
     want=sp*im*clamp(Math.cos(err)*1.15,.12,1);tx=mx*want;tz=mz*want;}
-  let ax=tx-v.x,az=tz-v.z;const cur=Math.hypot(v.x,v.z);const acc=(want>cur?(H.inp.run?8.5:6.5)*(1+.6*bk):10)*dt*(H.ground||H.swim?1:.25);const al=Math.hypot(ax,az);if(al>acc){ax*=acc/al;az*=acc/al;}
+  let ax=tx-v.x,az=tz-v.z;const cur=Math.hypot(v.x,v.z);const acc=(want>cur?(H.inp.run?10:8)*(1+.6*bk):10)*dt*(H.ground||H.swim?1:.25);const al=Math.hypot(ax,az);if(al>acc){ax*=acc/al;az*=acc/al;}
   let nx=v.x+ax,nz=v.z+az;
   if(H.lunge>0){H.lunge-=dt;const f=hipFwd();nx+=f.x*12*dt;nz+=f.z*12*dt;const sp2=Math.hypot(nx,nz);if(sp2>7.5){nx*=7.5/sp2;nz*=7.5/sp2;}}
   let vy=v.y;
@@ -5727,7 +5737,8 @@ function doBump(){const H=HIPPO,p=hipPos(),f=hipFwd();const hp=new THREE.Vector3
 // - 搭電梯／火車：腳跟住載具一齊郁（HIPPO.carrier＝今幀載具位移）
 const GAIT={legs:[],ready:false,w:0,ph:0,px:null,pz:0,yaw:0,spd:0,yr:0,still:0,lastStep:0,tail:null,tq0:null,head:null,
   // 行（k=0）→ 跑（k=1）：一個步週期行幾遠（米）、着地比例、提腳高度（模型單位）、踎低
-  stride:[.95,1.6],duty:[.62,.42],lift:[.085,.15],crouch:[.085,.12],bob:[.018,.04],roll:[.035,.05]};
+  // ver11：行快咗（2.9 m/s）→ 行嘅步長 .95→1.05、提早少少轉做小跑，唔會碎步
+  stride:[1.05,1.6],duty:[.62,.42],lift:[.085,.15],crouch:[.085,.12],bob:[.018,.04],roll:[.035,.05]};
 const _gv1=new THREE.Vector3(),_gv2=new THREE.Vector3(),_gv3=new THREE.Vector3(),_gv4=new THREE.Vector3(),_gv5=new THREE.Vector3(),_gax=new THREE.Vector3();
 const _gq1=new THREE.Quaternion(),_gq2=new THREE.Quaternion(),_gq3=new THREE.Quaternion(),_gmq=new THREE.Quaternion();
 const ZERO3=new THREE.Vector3();
@@ -5754,7 +5765,7 @@ function updGait(dt,want){if(!GAIT.ready||dt<=0)return;const H=HIPPO,m=H.model,r
   const vx=(p.x-GAIT.px-car.x)/dt,vz=(p.z-GAIT.pz-car.z)/dt;GAIT.px=p.x;GAIT.pz=p.z;
   const yr=angDiff(GAIT.yaw,H.yaw)/dt;GAIT.yaw=H.yaw;
   const sp=Math.min(9,Math.hypot(vx,vz));GAIT.spd=damp(GAIT.spd,sp,14,dt);GAIT.yr=damp(GAIT.yr,clamp(yr,-6,6),10,dt);
-  const spd=GAIT.spd,k=sstep(2.6,4.4,spd),L2=(a)=>lerp(a[0],a[1],k);
+  const spd=GAIT.spd,k=sstep(2.4,4.4,spd),L2=(a)=>lerp(a[0],a[1],k);
   const stride=L2(GAIT.stride),duty=L2(GAIT.duty),lift=L2(GAIT.lift)*HS;
   const moving=spd>.12||Math.abs(GAIT.yr)>.35;
   // 2) 步相：行咗幾遠 ÷ 一步幾長；原地轉身都當行緊
@@ -9009,7 +9020,7 @@ function stallToss(s,done){const H=HIPPO,v=s.vend,a=v?new THREE.Vector3(v.x+Math
   tween(650,k=>{H.mouth.getWorldPosition(b);m.position.lerpVectors(a,b,k);m.position.y+=Math.sin(k*Math.PI)*1.4;m.rotation.set(k*5,s.S.ry,k*2);H.wantFood=1;}).then(()=>{scene.remove(m);done();});}
 
 /* ---------- 加速：食咗答啱題攞嘅西瓜，河馬行快啲、跑快啲（ver5：每食一個西瓜都係足足三分鐘，再食就由三分鐘重新計） ---------- */
-const BOOST={add:180,max:180,kw:1.6,kr:1.45,t:0,tot:1,k:0,fx:0,el:null,arc:null};
+const BOOST={add:180,max:180,kw:1.55,kr:1.38,t:0,tot:1,k:0,fx:0,el:null,arc:null};   // ver11：本身行快咗，加速倍數減少少（加速跑最快約 8.3 m/s）
 function hipBoost(){const B=BOOST,hp=hipPos();B.t=Math.min(B.max,B.t+B.add);B.tot=B.t;
   play('zoom',hp,.8);later(.18,()=>play('sparkle',hp,.7));emit('star',new THREE.Vector3(hp.x,hp.y+1.3,hp.z),22,{spread:.7,vr:2.6});emit('ring',new THREE.Vector3(hp.x,hp.y+.1,hp.z),1,{spread:0,vr:0});
   if(B.el){B.el.classList.remove('hidden','pop');void B.el.offsetWidth;B.el.classList.add('pop');}}
@@ -9060,8 +9071,14 @@ function boostFx(dt,on){const H=HIPPO,p=hipPos();
 // - 撳河馬＝河馬做嘢（開心跳、打喊露、用頭撞、甩水）；由河馬拖出去＝河馬跟住手指行
 // - 撳地下＝河馬自己搵路行過去；撳嘢＝嗰樣嘢有反應（販賣機跌汽水、鈴會響、樹會落花…）
 // - 按住嘢拖＝用手指拎起佢搬；放手嗰陣快快哋掃＝擲；食物放近河馬個口＝餵佢食
-// - 拖空地＝移動鏡頭；兩隻手指＝拉近拉遠＋轉
-const TCH={id:null,mode:null,x0:0,y0:0,lx:0,ly:0,t0:0,cand:null,ptrs:new Map(),pin:null,moved:0};
+// - 兩隻手指＝拉近拉遠＋轉＋移動鏡頭
+// ver11（家長話小朋友推螢幕成日推唔郁河馬）：以前拖空地係移動鏡頭，小朋友唔識由河馬身上拖，於是「推極都唔行」。而家：
+// - 拖空地（或者拖住拎唔起嘅嘢）＝推河馬：好似隱形搖桿，手指由撳落嗰點向邊推，河馬就向邊行（上＝向前），推得遠就跑；畫面有個圓圈提示
+// - 快快手掃一下就放手＝河馬向嗰邊行一段；撳地下手指滑咗少少都仲當係撳
+// - 按住地下唔郁＝河馬即刻行過去（唔使等放手；以前按耐過 0.9 秒仲會冇反應）
+// - 由河馬身上拖、放手嗰陣未行到手指嗰度＝繼續行過去
+const TCH={id:null,mode:null,x0:0,y0:0,lx:0,ly:0,t0:0,cand:null,ptrs:new Map(),pin:null,moved:0,slop:12,go:false};
+const PUSH={on:false,ax:0,ay:0,sx:0,sy:0,R:80,dz:8,el:null};
 const DRAG={it:null,sx:0,sy:0,tgt:new THREE.Vector3(),pos:new THREE.Vector3(),hist:[],lift:1,yaw:0,k:0,q0:new THREE.Quaternion(),sw:new THREE.Vector2()};
 const LEAD={on:false,sx:0,sy:0,goal:new THREE.Vector3(),path:null,rp:0};
 const NAVP={path:null};
@@ -9131,31 +9148,55 @@ function pickAt(sx,sy){const [o,d]=scrRay(sx,sy);const S=stHit(o,d);const tS=S?S
 function cityDown(e){initAudio();TCH.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(e.button===2||e.pointerType==='mouse'&&(e.shiftKey||e.ctrlKey)){TCH.id=e.pointerId;TCH.mode='orbit';TCH.lx=e.clientX;TCH.ly=e.clientY;return;}
   if(TCH.ptrs.size>=2){if(TCH.mode==='item'||TCH.mode==='lead')return;startPinch();return;}
-  TCH.id=e.pointerId;TCH.mode='wait';TCH.x0=TCH.lx=e.clientX;TCH.y0=TCH.ly=e.clientY;TCH.t0=performance.now();TCH.moved=0;TCH.cand=pickAt(e.clientX,e.clientY);
+  TCH.id=e.pointerId;TCH.mode='wait';TCH.x0=TCH.lx=e.clientX;TCH.y0=TCH.ly=e.clientY;TCH.t0=performance.now();TCH.moved=0;TCH.go=false;TCH.cand=pickAt(e.clientX,e.clientY);
+  TCH.slop=e.pointerType==='mouse'?7:12;   // 細路撳落去手指會滑少少：觸控容許多啲先當係拖
   if(TCH.cand&&TCH.cand.k==='hippo')HIPPO.idle=0;}
 function cityMove(e){const P=TCH.ptrs.get(e.pointerId);if(!P)return;const px=P.x,py=P.y;P.x=e.clientX;P.y=e.clientY;
   if(TCH.mode==='pinch'){updPinch();return;}
   if(e.pointerId!==TCH.id)return;
   if(TCH.mode==='orbit'){CAM.yaw-=(e.clientX-TCH.lx)*.006;CAM.tilt=clamp(CAM.tilt+(e.clientY-TCH.ly)*.003,-.35,.3);TCH.lx=e.clientX;TCH.ly=e.clientY;return;}
   TCH.moved=Math.max(TCH.moved,Math.hypot(e.clientX-TCH.x0,e.clientY-TCH.y0));
-  if(TCH.mode==='wait'&&TCH.moved>9){const c=TCH.cand;
+  if(TCH.mode==='wait'&&TCH.moved>TCH.slop){const c=TCH.cand;
     if(c&&c.k==='item'&&canFinger(c.it)){fingerGrab(c.it,e.clientX,e.clientY);TCH.mode='item';}
     else if(c&&c.k==='hippo'){TCH.mode='lead';LEAD.on=true;CAM.follow=true;wakeUp();NAVP.path=null;FOOD.it=null;}
-    else TCH.mode='pan';}
-  if(TCH.mode==='pan'){panBy(px,py,e.clientX,e.clientY);}
+    else{TCH.mode='push';pushStart();}}
+  if(TCH.mode==='push'){pushMove(e.clientX,e.clientY);}
   else if(TCH.mode==='item'){DRAG.sx=e.clientX;DRAG.sy=e.clientY;}
   else if(TCH.mode==='lead'){LEAD.sx=e.clientX;LEAD.sy=e.clientY;leadGoal();}
   TCH.lx=e.clientX;TCH.ly=e.clientY;}
 function cityUp(e){const had=TCH.ptrs.delete(e.pointerId);if(!had)return;
   if(TCH.mode==='pinch'){if(TCH.ptrs.size<2){TCH.mode=null;TCH.id=null;TCH.pin=null;}return;}
-  if(e.pointerId!==TCH.id)return;const m=TCH.mode;TCH.mode=null;TCH.id=null;
+  if(e.pointerId!==TCH.id)return;const m=TCH.mode;TCH.mode=null;TCH.id=null;const cancel=e.type==='pointercancel',dt=performance.now()-TCH.t0;
   if(m==='item'){fingerDrop();return;}
-  if(m==='lead'){LEAD.on=false;LEAD.path=null;return;}
-  if(m==='wait'&&e.type!=='pointercancel'&&performance.now()-TCH.t0<900)doTap(TCH.cand);}
-// 按住唔郁：嘢就直接拎起
-function cityHold(){if(TCH.mode!=='wait'||TCH.id===null)return;const c=TCH.cand;if(!c||c.k!=='item'||!canFinger(c.it))return;if(performance.now()-TCH.t0<230)return;
+  // 由河馬拖出去：放手嗰陣仲未行到手指嗰度 → 繼續行過去（以前即刻停）
+  if(m==='lead'){LEAD.on=false;LEAD.path=null;if(!cancel){const hp=hipPos(),g=LEAD.goal;if(Math.hypot(g.x-hp.x,g.z-hp.z)>2.2)navGo(g.x,g.z);}return;}
+  if(m==='push'){pushEnd();if(cancel)return;const dx=TCH.lx-TCH.x0,dy=TCH.ly-TCH.y0,L=Math.hypot(dx,dy);
+    if(dt<280&&TCH.moved<30){doTap(TCH.cand);return;}   // 其實係撳（手指滑咗少少）
+    if(dt<520&&L>=30)pushFling(dx,dy,L);return;}        // 快手掃一下：向嗰邊行一段
+  // 撳一下；撳地下就算按耐咗都照行（按住嗰陣已經起步就唔使再行多次）
+  if(m==='wait'&&!cancel&&!TCH.go&&(dt<900||!TCH.cand||TCH.cand.k==='ground'))doTap(TCH.cand);}
+// 按住唔郁：嘢就直接拎起；地下就即刻叫河馬行過去
+function cityHold(){if(TCH.mode!=='wait'||TCH.id===null)return;const c=TCH.cand,t=performance.now()-TCH.t0;
+  if(c&&c.k==='ground'&&!TCH.go&&t>=340){TCH.go=true;doTap(c);return;}
+  if(!c||c.k!=='item'||!canFinger(c.it))return;if(t<230)return;
   const P=TCH.ptrs.get(TCH.id);if(!P)return;fingerGrab(c.it,P.x,P.y);TCH.mode='item';}
-function startPinch(){if(TCH.mode==='wait'||TCH.mode==='pan'||TCH.mode===null||TCH.mode==='orbit'){const pts=[...TCH.ptrs.values()].slice(0,2);if(pts.length<2)return;TCH.mode='pinch';
+/* ---------- 推河馬（隱形搖桿） ---------- */
+function pushPad(){return PUSH.el||(PUSH.el=$('#pushPad'));}
+function pushStart(){const H=HIPPO;PUSH.on=true;PUSH.ax=TCH.x0;PUSH.ay=TCH.y0;PUSH.sx=TCH.lx;PUSH.sy=TCH.ly;
+  PUSH.R=clamp(Math.min(VIEW.w,VIEW.h)*.11,48,86);   // 圈嘅半徑（CSS 像素）：iPad 大啲、電話細啲
+  CAM.follow=true;NAVP.path=null;FOOD.it=null;H.idle=0;wakeUp();
+  const el=pushPad();if(el){el.style.setProperty('--pr',Math.round(PUSH.R*2)+'px');el.classList.add('on');}}
+function pushMove(x,y){PUSH.sx=x;PUSH.sy=y;const dx=x-PUSH.ax,dy=y-PUSH.ay,L=Math.hypot(dx,dy),R=PUSH.R;
+  if(L>R){const k=(L-R)/L;PUSH.ax+=dx*k;PUSH.ay+=dy*k;}   // 推出圈外：個圈跟住手指走（想轉方向唔使拉返轉頭）
+  const el=pushPad();if(el){el.style.transform=`translate(${PUSH.ax}px,${PUSH.ay}px)`;el.style.setProperty('--kx',(PUSH.sx-PUSH.ax)+'px');el.style.setProperty('--ky',(PUSH.sy-PUSH.ay)+'px');}}
+function pushEnd(){PUSH.on=false;const el=pushPad();if(el)el.classList.remove('on');}
+// 螢幕方向（右、下為正）→ 地面方向：同方向鍵一樣，上＝鏡頭向前
+function scrDir(jx,jy,out){const y=CAM.yaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);out.x=fx*(-jy)+rx*jx;out.z=fz*(-jy)+rz*jx;return out;}
+// 快手掃一下：沿嗰個方向揾最遠又冇嘢擋嘅一點（6–13 米，掃得長行得遠），行過去
+function pushFling(dx,dy,L){const w=scrDir(dx/L,dy/L,{x:0,z:0}),wl=Math.hypot(w.x,w.z)||1,hp=hipPos(),D=clamp(6+L*.035,6,13);
+  for(let d=D;d>=1.5;d-=.5){const q={x:hp.x+w.x/wl*d,z:hp.z+w.z/wl*d};if(losOK(hp,q)){navGo(q.x,q.z);return;}}}
+function startPinch(){if(TCH.mode==='push')pushEnd();
+  if(TCH.mode==='wait'||TCH.mode==='push'||TCH.mode===null||TCH.mode==='orbit'){const pts=[...TCH.ptrs.values()].slice(0,2);if(pts.length<2)return;TCH.mode='pinch';
     TCH.pin={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),a:Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x),mx:(pts[0].x+pts[1].x)/2,my:(pts[0].y+pts[1].y)/2};}}
 function updPinch(){const pts=[...TCH.ptrs.values()].slice(0,2);if(pts.length<2||!TCH.pin)return;const P=TCH.pin;
   const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),a=Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x),mx=(pts[0].x+pts[1].x)/2,my=(pts[0].y+pts[1].y)/2;
@@ -9318,10 +9359,16 @@ function navInput(dt){const H=HIPPO,I=H.inp,K=INP.keys;
   const kx=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),ky=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0);
   if(kx||ky){const l=Math.hypot(kx,ky),jx=kx/l,jy=ky/l,y=CAM.yaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);
     I.x=fx*(-jy)+rx*jx;I.z=fz*(-jy)+rz*jx;I.mag=1;I.run=!!K.shift;NAVP.path=null;FOOD.it=null;CAM.follow=true;if(H.state==='sleep')wakeUp();H.idle=0;return;}
+  // 推河馬：手指由圈中心向邊推，就向邊行；推出圈六成以上＝跑；手指停喺圈中心附近＝企定
+  if(PUSH.on&&TCH.mode!=='push')pushEnd();
+  if(PUSH.on){NAVP.path=null;FOOD.it=null;CAM.follow=true;const dx=PUSH.sx-PUSH.ax,dy=PUSH.sy-PUSH.ay,L=Math.hypot(dx,dy);
+    if(L<PUSH.dz){I.x=I.z=I.mag=0;I.run=false;return;}
+    // 輕輕推都有六成速度（細路唔會慢慢微調）
+    const m=clamp((L-PUSH.dz)/(PUSH.R*.35),.6,1);scrDir(dx/L,dy/L,I);I.x*=m;I.z*=m;I.mag=m;I.run=L>PUSH.R*.6;H.idle=0;if(H.state==='sleep')wakeUp();return;}
   const hp=hipPos();let tx=null,tz=null,run=false,slow=1;
   if(LEAD.on){const g=LEAD.goal,dx=g.x-hp.x,dz=g.z-hp.z,d=Math.hypot(dx,dz);
     if(d>1.6){LEAD.rp-=dt;if(!losOK(hp,g)){if(LEAD.rp<=0||!LEAD.path){LEAD.rp=.45;LEAD.path=navPath(hp.x,hp.z,g.x,g.z);}const w=LEAD.path&&LEAD.path[0];if(w){if(Math.hypot(w.x-hp.x,w.z-hp.z)<1.2&&LEAD.path.length>1)LEAD.path.shift();tx=LEAD.path[0].x;tz=LEAD.path[0].z;}}
-      else{LEAD.path=null;tx=g.x;tz=g.z;}run=d>7;slow=clamp((d-1.2)/2.2,.3,1);}else H.faceYaw=Math.atan2(dx,dz);}
+      else{LEAD.path=null;tx=g.x;tz=g.z;}run=d>5.5;slow=clamp((d-1.2)/2.2,.3,1);}else H.faceYaw=Math.atan2(dx,dz);}
   else if(NAVP.path){const P=NAVP.path;P.t+=dt;
     // 行過咗呢段（投影超過終點）或者好近個轉角 → 下一段
     for(;;){const a=P.i===0?P.a:P.pts[P.i-1],b=P.pts[P.i];if(P.i>=P.pts.length-1)break;const dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz;
@@ -9329,7 +9376,7 @@ function navInput(dt){const H=HIPPO,I=H.inp,K=INP.keys;
     const end=P.pts[P.pts.length-1];const de=Math.hypot(end.x-hp.x,end.z-hp.z);
     if(P.i>=P.pts.length-1&&de<.75){NAVP.path=null;}
     if(NAVP.path){let rem=Math.hypot(P.pts[P.i].x-hp.x,P.pts[P.i].z-hp.z);for(let k=P.i+1;k<P.pts.length;k++)rem+=Math.hypot(P.pts[k].x-P.pts[k-1].x,P.pts[k].z-P.pts[k-1].z);
-      const w=pathAhead(P,hp,1.5+H.speed*.45,_pa);tx=w.x;tz=w.z;run=rem>13;slow=clamp(rem/2.2,.3,1);
+      const w=pathAhead(P,hp,1.5+H.speed*.45,_pa);tx=w.x;tz=w.z;run=rem>10;slow=clamp(rem/2.2,.3,1);   // ver11：遠過 10 米就跑（以前 13）
       // 卡住：重新搵路，再唔得就放棄
       if(H.speed<.4&&!H.hop&&!oneBusy(.9))P.stuck+=dt;else P.stuck=Math.max(0,P.stuck-dt);
       if(P.stuck>1.3){P.stuck=0;P.re++;if(P.re>2){NAVP.path=null;play('huff',hp,.5);}else{const np=navPath(hp.x,hp.z,P.gx,P.gz);if(np){P.pts=np;P.i=0;P.a={x:hp.x,z:hp.z};}}}}}
@@ -9588,7 +9635,7 @@ function rayPuppet(P,o,d){let best=null;for(let k=-1.0;k<=1.6;k+=.4){const c=pup
 /* ---------- 城市（主頁背景都係佢） ---------- */
 TOYS.city={scene,
   enter(){CAM.follow=true;CAM.want=17;CAM.tilt=0;cityOutfit();zooEnter();UI.findShow=null;UI.findOff=null;},
-  exit(){rideAbort();melonAbort();if(DRAG.it)fingerDrop();TCH.mode=null;TCH.id=null;TCH.ptrs.clear();LEAD.on=false;LEAD.path=null;NAVP.path=null;FOOD.it=null;MARK.visible=false;HIPPO.wantFood=0;INP.keys={};}};
+  exit(){rideAbort();melonAbort();if(DRAG.it)fingerDrop();pushEnd();TCH.mode=null;TCH.id=null;TCH.ptrs.clear();LEAD.on=false;LEAD.path=null;NAVP.path=null;FOOD.it=null;MARK.visible=false;HIPPO.wantFood=0;INP.keys={};}};
 
 /* ---------- 主頁、轉場 ---------- */
 function showHome(){G.screen='home';G.toy='city';TOYG=null;scene.add(PS.pts);camera.clearViewOffset();onResize();
@@ -10700,7 +10747,7 @@ function appPanel(on){const P=$('#instPanel');if(!P)return;if(!on){P.classList.a
   P.classList.remove('hidden');}
 
 /* ======================= 介面：鏡頭（俯瞰小模型咁）、指標分派、主頁、HUD ======================= */
-// 鏡頭：好似望住一個城市模型；手指拖＝移動、捏＝拉近拉遠＋轉；平時跟住河馬
+// 鏡頭：好似望住一個城市模型；兩隻手指拖＝移動、捏＝拉近拉遠＋轉（一隻手指拖係推河馬，ver11）；平時跟住河馬
 const CAM={yaw:Math.PI*.82,dist:17,want:17,tilt:0,tgt:new THREE.Vector3(),focus:new THREE.Vector3(),follow:true,init:false,lift:0,cd:undefined,zmin:7,zmax:34};
 const INP={keys:{}};
 const UI={};
@@ -10825,7 +10872,7 @@ function loop(){const now=performance.now();let dt=(now-FRM.last)/1000;FRM.last=
 window.HIPPO_DBG={THREE,SUSHI,NUM,numTag,sushiWallTap,sushiGo,sushiEnter,sushiExit,numNew,numDrop,numEnsure,numLv,numRange,numPill,numLvUp,ZH,NUM_LV,
   numFeed:n=>{const D=DINE;const o=D.items.find(o=>o.kind==='food'&&o.num===n&&(o.state==='belt'||o.state==='counter'));if(!o)return 'none';const s=toScreen(o.g.getWorldPosition(new THREE.Vector3()));
     dineGrab(o,s.x,s.y);const m=toScreen(D.P.mouth.getWorldPosition(new THREE.Vector3()));D.drag.sx=m.x;D.drag.sy=m.y;D.drag.near=true;dineDrop(m.x,m.y);return o.state;},
-  APP,appUpdate,appRemote,appPanel,appInstall,appToast,MM,mmOpen,mmTap,SF,MSPOT,BOOST,hipBoost,melonWin,vendorAct,PEDS,SBY,PXC,RIDE,STA,rideStart,FRUIT,fruitShake,MELON,melonStart,melonAbort,QB,SAVE:()=>SAVE,G,INP,INST,HIPPO,ITEMS,SPOT,KP,CARS,VEH,HYD,TRAIN,TRK,KON,SIG,RIVER,renderer,scene,camera,CAM,FRM,TPL,NAV,NAVP,DRAG,TCH,LEAD,FOOD,OUTFIT,WEAR,DRESS,DINE,TOYS,FOODS,PS,UI,
+  APP,appUpdate,appRemote,appPanel,appInstall,appToast,MM,mmOpen,mmTap,SF,MSPOT,BOOST,hipBoost,melonWin,vendorAct,PEDS,SBY,PXC,RIDE,STA,rideStart,FRUIT,fruitShake,MELON,melonStart,melonAbort,QB,SAVE:()=>SAVE,G,INP,INST,HIPPO,ITEMS,SPOT,KP,CARS,VEH,HYD,TRAIN,TRK,KON,SIG,RIVER,renderer,scene,camera,CAM,FRM,TPL,NAV,NAVP,DRAG,TCH,PUSH,LEAD,FOOD,OUTFIT,WEAR,DRESS,DINE,TOYS,FOODS,PS,UI,
   pickAt,doTap,navGo,tapHippo,fingerGrab,fingerDrop,goToy,goHome,dressPick,dressDice,dressTab,dineFeed,callTrain,stackTap,tapFaucet,dineTap,dinePick,dineGrab,dineDrop,spawnDish,syncOutfit,
   tp:(x,z,y=0)=>{const b=HIPPO.body;b.setTranslation({x,y:y+.1,z},true);b.setLinvel({x:0,y:0,z:0},true);HIPPO.root.position.set(x,y+.1,z);gaitReset();},GAIT,
   face:a=>{HIPPO.yaw=a;CAM.yaw=a;},
