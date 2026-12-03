@@ -2,8 +2,8 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="8">
-<meta name="game-size" content="000022036558">
+<meta name="game-version" content="9">
+<meta name="game-size" content="000022077725">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -229,7 +229,8 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 // ver6（2026-12-03）城市大出走：河馬行快咗；一隻手指拖空地就推河馬行（隱形搖桿＋圓圈提示），快手掃一下、按住地下都會行（河馬大出走 ver11）
 // ver7（2026-12-03）綠巨人大冒險 ver3：撞到怪獸唔再答題（踩頭打飛、側面撞到扣心）；每關一半拉低大旗，答 5 題要啱 4 題先開閘
 // ver8（2026-12-03）迴轉壽司：壽司上面嘅數字牌大一倍；題目泡泡同個數大咗；每條新題目中間先彈出大字卡「揾兩碟壽司，加埋係 7」（河馬大出走 ver12）
-const VERSION=8;
+// ver9（2026-12-03）城市大出走：河馬平時慢慢行，食咗西瓜先至行快、跑得（三分鐘）；新關卡：用手指拉開河馬屋道閘、花園門閘，拖開擋門紙箱；五個頭頂有「？」嘅人請河馬幫手（寄信、送拉麵、送包裹、搵貓仔、攞返樹上氣球），地上同地圖有箭嘴帶路（河馬大出走 ver13）
+const VERSION=9;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const URLP=new URLSearchParams(location.search);
@@ -3078,8 +3079,8 @@ setTimeout(coverSay,HUB?200:900);
 <head>
 <meta charset="utf-8">
 <script>window.HUB=(function(){try{var c=window.parent!==window&&parent.HUBCFG;return c?JSON.parse(JSON.stringify(c)):null;}catch(e){return null;}})();if(window.HUB){var d=document.documentElement;d.classList.add("hub");d.style.setProperty("--ldt",JSON.stringify(window.HUB.title||""));}~1script>
-<meta name="game-version" content="12">
-<meta name="game-size" content="000013867498">
+<meta name="game-version" content="13">
+<meta name="game-size" content="000013908295">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3334,6 +3335,23 @@ html.hub .ld{font-size:0}html.hub .ld::before{content:var(--ldt,'');font-size:34
 #pushPad.on{opacity:1;transition:opacity .08s}
 #pushPad i{position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#ffe9d6);box-shadow:0 4px 10px rgba(110,70,40,.3);
   transform:translate(calc(-50% + var(--kx,0px)),calc(-50% + var(--ky,0px)))}
+
+/* ver13 任務：上面「而家要做乜」、中間大字卡、示範手指 */
+#questHud{position:fixed;left:50%;top:calc(12px + var(--safe-t));transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:10px;height:58px;box-sizing:border-box;padding:0 18px 0 7px;border-radius:29px;background:var(--card);box-shadow:0 8px 22px rgba(20,30,50,.24);color:#2b2f52;cursor:pointer;pointer-events:auto;white-space:nowrap;max-width:calc(100vw - 168px - var(--safe-l) - var(--safe-r))}
+#questHud .qi{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:29px;background:#fff1dc;box-shadow:inset 0 0 0 3px #ff8a1f}
+#questHud .qt{font:800 21px/1 "Hiragino Sans","PingFang HK",sans-serif;overflow:hidden;text-overflow:ellipsis}
+#questHud .qs{flex:none;font:800 18px/1 "Hiragino Sans","PingFang HK",sans-serif;color:#c07800}
+#questHud.pop{animation:qhPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes qhPop{0%{transform:translateX(-50%) scale(.5)}100%{transform:translateX(-50%) scale(1)}}
+#questCard{position:fixed;inset:0;z-index:23;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(86px + var(--safe-t) + 3vh);box-sizing:border-box;pointer-events:none}
+#questCard .qc{display:flex;align-items:center;gap:18px;max-width:min(88vw,780px);padding:16px 30px 16px 16px;border-radius:36px;background:#fffdf8;box-shadow:0 16px 44px rgba(20,30,50,.3),0 0 0 5px #ffb21e}
+#questCard .qi{flex:none;width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:62px;background:#fff1dc}
+#questCard .qt{font:900 30px/1.3 "Hiragino Sans","PingFang HK",sans-serif;color:#1f2f5c}
+#questCard.in .qc{animation:qcIn .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes qcIn{from{transform:translateY(-30px) scale(.6);opacity:0}}
+#questHand{position:fixed;left:0;top:0;z-index:24;font-size:62px;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));will-change:transform,opacity}
+@media (max-height:520px),(max-width:560px){#questHud{height:46px;padding-right:12px;top:calc(10px + var(--safe-t))}#questHud .qi{width:36px;height:36px;font-size:22px}#questHud .qt{font-size:16px}
+  #questCard{padding-top:calc(64px + var(--safe-t))}#questCard .qc{padding:10px 18px 10px 10px;gap:12px}#questCard .qi{width:64px;height:64px;font-size:40px}#questCard .qt{font-size:21px}#questHand{font-size:48px}}
 
 :root{--jy:#80C241;--ink:#1f2a37;--card:rgba(255,255,255,.94);--shadow:0 18px 50px rgba(15,30,50,.28)}
 .num,.word,.tile{font-family:"Baloo 2","Arial Rounded MT Bold","PingFang HK",sans-serif}
@@ -3641,6 +3659,10 @@ html.hub .ld{font-size:0}html.hub .ld::before{content:var(--ldt,'');font-size:34
 <div id="numUp" class="hidden" aria-live="polite"><div class="nu"><b>過關！~1b><span id="numUpLv">第二關~1span>~1div>~1div>
 ~2 ver12 新題目大字卡：中間彈出「揾兩碟壽司，加埋係 7」，之後個數飛入題目泡泡 -->
 <div id="numAsk" class="hidden" aria-live="polite"><div class="na"><span>揾兩碟壽司，加埋係~1span><b id="numAskN">5~1b>~1div>~1div>
+~2 ver13 任務：上面一粒「而家要做乜」（撳佢睇大地圖）、中間大字卡、示範點拖閘／紙箱嘅手指 -->
+<div id="questHud" class="hidden" role="button" aria-label="任務"><span class="qi" id="qhIco">✉️~1span><span class="qt" id="qhTxt">~1span><span class="qs">⭐<b id="qhStar">0~1b>~1span>~1div>
+<div id="questCard" class="hidden" aria-live="polite"><div class="qc"><span class="qi" id="qcIco">~1span><span class="qt" id="qcTxt">~1span>~1div>~1div>
+<div id="questHand" class="hidden" aria-hidden="true">👆~1div>
 
 ~2 ver4 小地圖：左上角；撳一下放大，放大咗撳邊度河馬就行去邊度 -->
 <div id="mmap" class="hidden" role="button" aria-label="地圖"><canvas id="mmCv">~1canvas>~1div>
@@ -3770,7 +3792,8 @@ function say(text,lang='zh-HK',{rate=.95,pitch=1.1,force=false}={}){if(!SAY_ON)r
 // ver10（2026-11-30）數字壽司分關：每十題過一關（大字「過關！」、彩紙、旁白），每關數字大啲（2～5 → … → 16～20），最大二十；題目大過十用兩組十格
 // ver11（2026-12-03）家長話河馬行得太慢、小朋友推螢幕成日推唔郁：拖空地改做推河馬行（隱形搖桿＋圓圈提示，推遠啲就跑），快手掃一下向嗰邊行一段，按住地下即刻起步；行快四成、跑快兩成；兩隻手指先至移動鏡頭
 // ver12（2026-12-03）家長話壽司遊戲啲數字太細、題目唔夠明顯：壽司上面個數字牌大一倍（撳中個牌都拎到碟壽司）；題目泡泡同入面個數大咗，等答案嗰陣有圈金光；每條新題目中間先彈出大字卡「揾兩碟壽司，加埋係 7」，之後個數飛入泡泡
-const VERSION=12;
+// ver13（2026-12-03）家長話河馬唔好行咁快：平時淨係慢慢行，食咗西瓜先至行快、跑得（三分鐘）；加咗小朋友用手郁嘅關卡：河馬屋道閘要用手指拉開、花園門閘要拉開先搵到貓仔、紙箱擋住門口要拖開；五個頭頂有「？」嘅人搵河馬幫手（寄信、送拉麵、送包裹、搵貓仔、攞返樹上氣球），攞到嘢之後地上同地圖有箭嘴帶路，交完有⭐
+const VERSION=13;
 const SKEY='hippoTokyo.v1';
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const TOUCH=IOS||('ontouchstart' in window);
@@ -5416,7 +5439,7 @@ function buildDistricts(){
   for(const [x,z,v] of [[31,47,0],[73,47,1]])SPOT.sakura.push({id:v?'sakura2':'sakura',i:inst(v?'sakura2':'sakura',x,z,rand(0,TAU)),x,z});
   SPOT.ramen=putStatic('ramen',68.5,44,-Math.PI/2);
   for(const [x,z,r] of [[36,43,Math.PI],[30,40.8,0]])inst('bench',x,z,r);
-  for(const [x,z] of [[13,44],[22,50],[80,44],[90,52],[16,54],[86,42]])inst('tree',x,z,rand(0,TAU),rand(.9,1.1));
+  for(const [x,z] of [[13,44],[22,50],[72,51],[90,52],[16,54],[86,42]])inst('tree',x,z,rand(0,TAU),rand(.9,1.1));   // ver13：(80,44) 嗰棵搬去 (72,51)，唔好遮住花園門口啲紙箱
   MAPF.icons.push({x:52,z:12,i:'🏮'});
   /* === 十字路口：訊號燈 === */
   SPOT.signals=[putStatic('signal',-7.6,7.6,0),putStatic('signal',7.6,-7.6,Math.PI),putStatic('signal',-7.6,-7.6,-Math.PI/2),putStatic('signal',7.6,7.6,Math.PI/2)];
@@ -5564,7 +5587,7 @@ function placeItems(){const I=(t,x,z,ry=rand(0,TAU),y=0)=>spawnItem(t,x,y+.02,z,
 
 /* ======================= 河馬：控制、動畫、咬／放／擲／食／撞／打喊露 ======================= */
 const HS=.95;                 // 河馬大細
-const SPD={walk:2.9,run:6.0,swim:2.4};   // ver3 行慢咗（腳步真係踩實，gait.js）；ver11 家長話太慢 → 行快四成、跑快兩成
+const SPD={walk:2.4,run:6.0,swim:2.1};   // ver3 行慢咗（腳步真係踩實，gait.js）；ver11 家長話太慢 → 行快四成、跑快兩成；ver13 家長話太快 → 平時淨係慢慢行（唔會跑），食咗西瓜先至行快、跑得
 const HIPPO={root:null,model:null,mixer:null,acts:{},clips:{},body:null,col:null,yaw:Math.PI,held:null,one:null,state:'walk',idle:0,wet:0,swim:false,wasSwim:0,
   target:null,mouth:null,head:null,ground:true,hop:0,stuck:0,lunge:0,inp:{x:0,z:0,mag:0,run:false},speed:0,stepPh:0,len:3,r:.55,zc:0,zz:0,zzT:0,inWade:false,splashT:0};
 const _hq=new THREE.Quaternion(),_hm=new THREE.Matrix4(),_hm2=new THREE.Matrix4(),_hv=new THREE.Vector3(),_hv2=new THREE.Vector3(),_hfw=new THREE.Vector3();
@@ -5646,7 +5669,8 @@ function hipPre(dt){const H=HIPPO,b=H.body;
   const v=b.linvel(),p=b.translation();
   const o=H.one;let mvk=o?o.mv:1;if(H.state==='sleep')mvk=0;
   const bk=H.bk||0;   // 加速（食咗答啱題嘅西瓜，quiz.js）
-  const sp=(H.swim?SPD.swim:(H.inp.run?SPD.run*(1+(BOOST.kr-1)*bk):SPD.walk*(1+(BOOST.kw-1)*bk)))*mvk;
+  // ver13：冇加速＝跑都係行嘅速度；加速（bk→1）先至行快啲、跑得快（加速完咗慢慢收返）
+  const wsp=SPD.walk*(1+(BOOST.kw-1)*bk),sp=(H.swim?SPD.swim:(H.inp.run?lerp(SPD.walk,SPD.run*BOOST.kr,bk):wsp))*mvk;
   // 想去嘅方向：大部分跟身體向住嘅方向行（唔會打橫蟹行），轉大彎就減速、轉多過行
   const ix=H.inp.x,iz=H.inp.z,im=Math.min(1,Math.hypot(ix,iz));let tx=0,tz=0,want=0,ty=null;
   if(im>.01){ty=Math.atan2(ix,iz);const err=angDiff(H.yaw,ty);const fx=Math.sin(H.yaw),fz=Math.cos(H.yaw),dx=ix/Math.hypot(ix,iz),dz=iz/Math.hypot(ix,iz);
@@ -5759,8 +5783,8 @@ function doBump(){const H=HIPPO,p=hipPos(),f=hipFwd();const hp=new THREE.Vector3
 // - 搭電梯／火車：腳跟住載具一齊郁（HIPPO.carrier＝今幀載具位移）
 const GAIT={legs:[],ready:false,w:0,ph:0,px:null,pz:0,yaw:0,spd:0,yr:0,still:0,lastStep:0,tail:null,tq0:null,head:null,
   // 行（k=0）→ 跑（k=1）：一個步週期行幾遠（米）、着地比例、提腳高度（模型單位）、踎低
-  // ver11：行快咗（2.9 m/s）→ 行嘅步長 .95→1.05、提早少少轉做小跑，唔會碎步
-  stride:[1.05,1.6],duty:[.62,.42],lift:[.085,.15],crouch:[.085,.12],bob:[.018,.04],roll:[.035,.05]};
+  // ver11：行快咗（2.9 m/s）→ 行嘅步長 .95→1.05、提早少少轉做小跑，唔會碎步；ver13 平時行返慢（2.4 m/s）→ 步長 1.0
+  stride:[1.0,1.6],duty:[.62,.42],lift:[.085,.15],crouch:[.085,.12],bob:[.018,.04],roll:[.035,.05]};
 const _gv1=new THREE.Vector3(),_gv2=new THREE.Vector3(),_gv3=new THREE.Vector3(),_gv4=new THREE.Vector3(),_gv5=new THREE.Vector3(),_gax=new THREE.Vector3();
 const _gq1=new THREE.Quaternion(),_gq2=new THREE.Quaternion(),_gq3=new THREE.Quaternion(),_gmq=new THREE.Quaternion();
 const ZERO3=new THREE.Vector3();
@@ -6502,7 +6526,7 @@ Object.assign(SFX,{
 /* ======================= 河馬屋趟閘 ======================= */
 function navRecheck(x0,x1,z0,z1){if(!NAV.ok)return;const W=NAV.W,sh=new RAPIER.Cuboid(.4,.27,.4),rot={x:0,y:0,z:0,w:1},grp=CG(GRP.HIP,GRP.ST);
   const i0=Math.max(0,Math.floor(x0-NAV.x0)),i1=Math.min(W-1,Math.floor(x1-NAV.x0)),j0=Math.max(0,Math.floor(z0-NAV.z0)),j1=Math.min(NAV.H-1,Math.floor(z1-NAV.z0));
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){let hit=false;world.intersectionsWithShape({x:NAV.x0+i+.5,y:1.36,z:NAV.z0+j+.5},rot,sh,()=>{hit=true;return false;},undefined,grp);NAV.blk[j*W+i]=hit?1:0;}
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){let hit=false;world.intersectionsWithShape({x:NAV.x0+i+.5,y:1.36,z:NAV.z0+j+.5},rot,sh,()=>{hit=true;return false;},undefined,grp);NAV.blk[j*W+i]=hit||(NAV.fix&&NAV.fix.has(j*W+i))?1:0;}   // ver13：NAV.fix＝矮嘢（長櫈），探測盒睇唔到但係行唔過
   for(let j=Math.max(1,j0-1);j<=Math.min(NAV.H-2,j1+1);j++)for(let i=Math.max(1,i0-1);i<=Math.min(W-2,i1+1);i++){const k=j*W+i;if(NAV.blk[k])continue;let n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)n+=NAV.blk[k+dj*W+di];NAV.pen[k]=n?3:0;}}
 function buildHippoGate(){const x0=-77.6,W=3.2,z=37.1,col='#3f7d5b';const gs=[boxG(W,.09,.09,W/2,1.34,0,col),boxG(W,.09,.09,W/2,.14,0,col),boxG(W,.06,.07,W/2,.74,0,col),boxG(.1,1.34,.1,.05,.72,0,col),boxG(.1,1.34,.1,W-.05,.72,0,col)];
   for(let x=.22;x<W-.12;x+=.2)gs.push(cylG(.022,.022,1.2,x,.74,0,col,6));
@@ -6514,11 +6538,11 @@ function buildHippoGate(){const x0=-77.6,W=3.2,z=37.1,col='#3f7d5b';const gs=[bo
   for(const sd of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.38,.38),em);p.position.set(W/2,.98,sd*.065);if(sd<0)p.rotation.y=Math.PI;m.add(p);}
   zb('paint',boxG(W*2+.3,.05,.12,x0+W,.03,z+.3,'#6b7378'));   // 路軌
   const col0=sBox(x0+W/2,.7,z+.3,W/2,.7,.14);ZOO.gate={m,x0,W,col:col0,u:0,p:new THREE.Vector3(x0+W/2,1,z)};}
-function zooGateOpen(){const Gt=ZOO.gate;if(!Gt||ZOO.open)return;ZOO.open=true;removeCollider(Gt.col);Gt.col=null;Gt.run=true;
+function zooGateOpen(){if(QST.zg){movOpen(QST.zg);return;}const Gt=ZOO.gate;if(!Gt||ZOO.open)return;   // ver13：交俾 quest.js 嘅機關開ZOO.open=true;removeCollider(Gt.col);Gt.col=null;Gt.run=true;
   play('creak',Gt.p,1);later(.55,()=>play('creak',Gt.p,.8));later(1.6,()=>{play('sparkle',Gt.p,.8);emit('star',Gt.p,14,{spread:.8,vr:1.6});});
   later(.3,()=>navRecheck(-78.6,-73.4,35.6,38.8));}
 // 入城市：第一次就開閘（河馬喺屋企出發）
-function zooEnter(){if(!ZOO.open)later(1.3,zooGateOpen);}
+function zooEnter(){}   // ver13：家長要「個閘本身係閂住，要小朋友移開個閘」→ 唔再自動開，小朋友用手指拉開（quest.js）
 
 /* ======================= 入口廣場小物 ======================= */
 function ticketBooth(x,z){const gs=[];zb('paint',boxG(2.6,2.5,2.8,x,1.25,z,'#efe4cf'),boxG(2.66,.16,2.86,x,.08,z,'#b9ab95'),boxG(3.3,.2,3.5,x,2.6,z,'#c4573f'),boxG(2.9,.2,3.1,x,2.8,z,'#d9765c'),
@@ -7187,7 +7211,8 @@ function vendorAct(p,a){if(!p||p.st==='dodge')return;p.prev='stand';p.prevTw=ran
   if(a==='wave'){p.st='wave';p.tw=2.0;}else if(a==='clap'){p.st='clap';p.tw=1.1;}else if(a==='toss'){p.st='toss';p.tw=1.1;}else if(a==='bow'){p.st='bow';p.tw=2.4;}}
 
 /* ---------- 撳行人：揮手打招呼 ---------- */
-function tapPed(p){if(p.keeper){wakeKeeper(p);return;}if(p.st==='wave'||p.st==='dodge')return;if(p.st!=='toss'&&p.st!=='clap'){p.prev=p.st;p.prevTw=p.tw;}p.st='wave';p.tw=2.4;p.wv=0;
+function tapPed(p){if(p.quest||p.qto){questPed(p);return;}   // ver13：出題人／收貨人（quest.js）
+  if(p.keeper){wakeKeeper(p);return;}if(p.st==='wave'||p.st==='dodge')return;if(p.st!=='toss'&&p.st!=='clap'){p.prev=p.st;p.prevTw=p.tw;}p.st='wave';p.tw=2.4;p.wv=0;
   play('pop',_PP.set(p.x,1.5,p.z),.6);popText(pick(PED_HI),new THREE.Vector3(p.x,2.1*p.s+.2,p.z),'pink');}
 
 /* ---------- 閃開河馬 ---------- */
@@ -9042,7 +9067,7 @@ function stallToss(s,done){const H=HIPPO,v=s.vend,a=v?new THREE.Vector3(v.x+Math
   tween(650,k=>{H.mouth.getWorldPosition(b);m.position.lerpVectors(a,b,k);m.position.y+=Math.sin(k*Math.PI)*1.4;m.rotation.set(k*5,s.S.ry,k*2);H.wantFood=1;}).then(()=>{scene.remove(m);done();});}
 
 /* ---------- 加速：食咗答啱題攞嘅西瓜，河馬行快啲、跑快啲（ver5：每食一個西瓜都係足足三分鐘，再食就由三分鐘重新計） ---------- */
-const BOOST={add:180,max:180,kw:1.55,kr:1.38,t:0,tot:1,k:0,fx:0,el:null,arc:null};   // ver11：本身行快咗，加速倍數減少少（加速跑最快約 8.3 m/s）
+const BOOST={add:180,max:180,kw:1.6,kr:1.22,t:0,tot:1,k:0,fx:0,el:null,arc:null};   // ver11：本身行快咗，加速倍數減少少；ver13：平時唔跑得，加速先至行 3.8、跑 7.3 m/s（三分鐘）
 function hipBoost(){const B=BOOST,hp=hipPos();B.t=Math.min(B.max,B.t+B.add);B.tot=B.t;
   play('zoom',hp,.8);later(.18,()=>play('sparkle',hp,.7));emit('star',new THREE.Vector3(hp.x,hp.y+1.3,hp.z),22,{spread:.7,vr:2.6});emit('ring',new THREE.Vector3(hp.x,hp.y+.1,hp.z),1,{spread:0,vr:0});
   if(B.el){B.el.classList.remove('hidden','pop');void B.el.offsetWidth;B.el.classList.add('pop');}}
@@ -9163,13 +9188,14 @@ function pickAt(sx,sy){const [o,d]=scrRay(sx,sy);const S=stHit(o,d);const tS=S?S
   for(const F of FLOCKS){if(F.far)continue;for(const B of F.b){const t=raySph(o,d,_pc.set(B.p.x,B.p.y+.18,B.p.z),.5);if(t!==null&&t<tS+.5){C.push({k:'flock',t,F});break;}}}
   for(const Cr of CROWS){const t=raySph(o,d,Cr.p,.6);if(t!==null&&t<tS+.5)C.push({k:'crow',t,Cr});}
   if(TRAIN.run){for(let i=0;i<2;i++){const x=TRAIN.x-TRAIN.dir*i*14.3;const t=rayBox(o,d,[x-7.2,x+7.2,TRAIN.y-.6,TRAIN.y+3.6,TRAIN.z-1.7,TRAIN.z+1.7]);if(t!==null&&t<tS+.5)C.push({k:'train',t});}}
+  for(const M of MOVS){if(M.open&&M.kind!=='box')continue;const t=M.hit(o,d);if(t!==null&&t<tS+.8)C.push({k:'mov',t,M});}   // ver13 機關（quest.js）：閘、紙箱
   if(S){const F=FIXC.get(S.col.handle);if(F&&FIXH[F.id])C.push({k:'fix',t:S.t,F});}
   C.sort((a,b)=>a.t-b.t);const c=C[0]||{k:'ground'};c.S=S;c.o=o.clone();c.d=d.clone();if(c.t!==undefined)c.p=o.clone().addScaledVector(d,c.t);return c;}
 
 /* ---------- 指標事件（城市） ---------- */
 function cityDown(e){initAudio();TCH.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(e.button===2||e.pointerType==='mouse'&&(e.shiftKey||e.ctrlKey)){TCH.id=e.pointerId;TCH.mode='orbit';TCH.lx=e.clientX;TCH.ly=e.clientY;return;}
-  if(TCH.ptrs.size>=2){if(TCH.mode==='item'||TCH.mode==='lead')return;startPinch();return;}
+  if(TCH.ptrs.size>=2){if(TCH.mode==='item'||TCH.mode==='lead'||TCH.mode==='mov')return;startPinch();return;}
   TCH.id=e.pointerId;TCH.mode='wait';TCH.x0=TCH.lx=e.clientX;TCH.y0=TCH.ly=e.clientY;TCH.t0=performance.now();TCH.moved=0;TCH.go=false;TCH.cand=pickAt(e.clientX,e.clientY);
   TCH.slop=e.pointerType==='mouse'?7:12;   // 細路撳落去手指會滑少少：觸控容許多啲先當係拖
   if(TCH.cand&&TCH.cand.k==='hippo')HIPPO.idle=0;}
@@ -9179,17 +9205,20 @@ function cityMove(e){const P=TCH.ptrs.get(e.pointerId);if(!P)return;const px=P.x
   if(TCH.mode==='orbit'){CAM.yaw-=(e.clientX-TCH.lx)*.006;CAM.tilt=clamp(CAM.tilt+(e.clientY-TCH.ly)*.003,-.35,.3);TCH.lx=e.clientX;TCH.ly=e.clientY;return;}
   TCH.moved=Math.max(TCH.moved,Math.hypot(e.clientX-TCH.x0,e.clientY-TCH.y0));
   if(TCH.mode==='wait'&&TCH.moved>TCH.slop){const c=TCH.cand;
-    if(c&&c.k==='item'&&canFinger(c.it)){fingerGrab(c.it,e.clientX,e.clientY);TCH.mode='item';}
+    if(c&&c.k==='mov'&&movGrab(c.M,TCH.x0,TCH.y0)){TCH.mode='mov';}   // ver13：拖閘、拖紙箱
+    else if(c&&c.k==='item'&&canFinger(c.it)){fingerGrab(c.it,e.clientX,e.clientY);TCH.mode='item';}
     else if(c&&c.k==='hippo'){TCH.mode='lead';LEAD.on=true;CAM.follow=true;wakeUp();NAVP.path=null;FOOD.it=null;}
     else{TCH.mode='push';pushStart();}}
   if(TCH.mode==='push'){pushMove(e.clientX,e.clientY);}
   else if(TCH.mode==='item'){DRAG.sx=e.clientX;DRAG.sy=e.clientY;}
+  else if(TCH.mode==='mov'){movDrag(e.clientX,e.clientY);}
   else if(TCH.mode==='lead'){LEAD.sx=e.clientX;LEAD.sy=e.clientY;leadGoal();}
   TCH.lx=e.clientX;TCH.ly=e.clientY;}
 function cityUp(e){const had=TCH.ptrs.delete(e.pointerId);if(!had)return;
   if(TCH.mode==='pinch'){if(TCH.ptrs.size<2){TCH.mode=null;TCH.id=null;TCH.pin=null;}return;}
   if(e.pointerId!==TCH.id)return;const m=TCH.mode;TCH.mode=null;TCH.id=null;const cancel=e.type==='pointercancel',dt=performance.now()-TCH.t0;
   if(m==='item'){fingerDrop();return;}
+  if(m==='mov'){movDrop();return;}
   // 由河馬拖出去：放手嗰陣仲未行到手指嗰度 → 繼續行過去（以前即刻停）
   if(m==='lead'){LEAD.on=false;LEAD.path=null;if(!cancel){const hp=hipPos(),g=LEAD.goal;if(Math.hypot(g.x-hp.x,g.z-hp.z)>2.2)navGo(g.x,g.z);}return;}
   if(m==='push'){pushEnd();if(cancel)return;const dx=TCH.lx-TCH.x0,dy=TCH.ly-TCH.y0,L=Math.hypot(dx,dy);
@@ -9237,6 +9266,7 @@ function doTap(c){if(!c)return;const d=c.d?new THREE.Vector3(c.d.x,0,c.d.z).norm
     case 'hippo':tapHippo();break;
     case 'item':tapItem(c.it,c.p,d);break;
     case 'tap':c.T.fn(c.p,d);break;
+    case 'mov':movTap(c.M);break;
     case 'fix':FIXH[c.F.id](c.F,d);break;
     case 'car':tapCar(c.c);break;
     case 'flock':scareFlock(c.F,c.p);break;
@@ -9430,7 +9460,8 @@ const FOUNT={surge:0};
 function tapFountain(){FOUNT.surge=2.4;const F=SPOT.fountain;play('splash',F.obj.position,.9);ripple({x:F.x,y:KP.fountain.rim-.15,z:F.z},.5,KP.fountain.rin,1.1);}
 function tapStall(S){wob(S.obj,.02,.6);play('rustle',S.obj.position,.7);}
 function tapRamen(S){if(S.cool&&G.t<S.cool)return;S.cool=G.t+1.2;const w=lp(S,KP.ramen.pot);for(let i=0;i<14;i++)emit('steam',new THREE.Vector3(w.x,w.y+.2,w.z),1,{spread:.2,vr:.25,v:{x:0,y:1.1,z:0}});play('slurp',w,.8);later(.3,()=>play('ding',w,.5));}
-function tapTree(x,z,id,i){const k='t'+x.toFixed(1)+z.toFixed(1);const T=tapTree.cd||(tapTree.cd={});if(T[k]&&G.t<T[k])return;T[k]=G.t+.9;instWobble(id,i,.06,1.4);fruitShake(id,i,1);   // 有生果就跌（fruit.js）
+function tapTree(x,z,id,i){const k='t'+x.toFixed(1)+z.toFixed(1);const T=tapTree.cd||(tapTree.cd={});if(T[k]&&G.t<T[k])return;T[k]=G.t+.9;questTree(x,z);   // ver13：樹上有氣球（quest.js）
+ instWobble(id,i,.06,1.4);fruitShake(id,i,1);   // 有生果就跌（fruit.js）
   if(id==='sakura'||id==='sakura2'){for(let n=0;n<5;n++)later(n*.12,()=>emit('petal',new THREE.Vector3(x,rand(2.8,4.8),z),22,{spread:2.2,vr:.8,sy:.4}));play('petals',{x,y:2,z});}
   else emit('leaf',new THREE.Vector3(x,rand(3,4.6),z),20,{spread:1.8,vr:.8,sy:.4});
   play('rustle',{x,y:2,z});scareBirds({x,y:0,z},6);
@@ -10612,6 +10643,354 @@ function numDraw(){const N=NUM,x=N.x,s=N.s,bw=N.bw,bh=N.bh,M=N.M;N.dirty=false;
       if(i<a){x.fillStyle=NCOL[a];x.fill();}else if(i<a+b){x.fillStyle=NCOL[b];x.fill();}
       else{x.fillStyle='#fff';x.fill();x.lineWidth=(two?2.3:2.6)*s;x.strokeStyle=N.st==='win'?GRN:'#9aa4bd';x.stroke();}}}}
 
+/* ======================= ver13 任務同機關 ======================= */
+// 家長：「河馬唔好行得咁快，佢食完西瓜先至可以加速……另外設計一啲俾小朋友可以喐得嘅關卡，例如個閘本身係閂住，要小朋友移開個閘，河馬先可以行過去。
+//        例如有人會向河馬提出請求，頭頂上邊有個問號，河馬行過去撳咗之後，嗰個人會俾一件物品河馬，然後地圖上邊有箭嘴指示河馬去邊度交還物件。你設計多啲呢一啲關卡。」
+// - 請求：企定嘅人頭頂一個黃色「？」泡泡（小地圖都有 ❓）；撳佢 → 河馬行過去 → 佢講要幫乜（廣東話＋大字卡）、俾件嘢河馬孭喺背脊
+// - 指路：目的地上面一個會跳嘅大箭嘴（隔住屋都睇到）；河馬前面地下一個橙色箭嘴跟住條路；小地圖畫條橙色路，目的地喺圈外就釘喺圈邊加箭嘴
+// - 機關（MOVS）：河馬屋趟閘（開波閂住，要小朋友自己拉開）、貓仔花園開門閘、擋住婆婆花園門口嘅紙箱、搖樹攞氣球
+//   手指拖得郁；撳一下都會郁少少（細細個未識拖都過到）；行近咗就有隻手指示範點拖
+// - 送到：多謝、彩紙、⭐ 加一（SAVE.qd）；兩分鐘之後佢又會再請你幫手（貓仔、氣球放返原位，閘閂返、紙箱擺返）
+const QST={ok:false,list:[],cur:null,want:null,carry:null,beacon:null,bIco:'',gArr:null,route:null,rT:0,rx:0,rz:0,rv:-1,ver:0,
+  hud:null,hudKey:'',star:-1,card:null,cardT:0,hand:null,hint:null,hintT:0,said:{},runT:0,runCd:0,body:null,cy:1.2,qTex:null,bTex:{},
+  kit:null,bal:null,gA:null,yB:null,zg:null};
+const MOVS=[];let MOVG=null;
+// 新砌嘅碰撞體要等物理行完一步先入到查詢（Rapier），所以重新計導航格要遲少少
+function qNav(x0,x1,z0,z1){later(.08,()=>{navRecheck(x0,x1,z0,z1);QST.ver++;const P=QPLACE.yB;if(x1>=P.x0-7&&x0<=P.x1+7&&z1>=P.z0-8&&z0<=P.z1+2)yardCheck();});}
+const _qv=new THREE.Vector3(),_qw=new THREE.Vector3(),_qa=new THREE.Vector3(),_qb=new THREE.Vector3(),_qh=new THREE.Vector3();
+// 出題人同收貨人（座標喺小地圖揀嘅空位；initQuest 會再搵最近嘅空格）
+const QDEF=[
+  {id:'letter',ico:'✉️',tico:'📮',give:{kind:'old',x:-44.5,z:-23.5,yaw:0},item:'letter',post:1,   // 婆婆企喺自己屋閘口（-44.5,-24.5 係閘口空位），面向街
+    ask:'河馬，幫婆婆將封信放入郵筒呀！',hud:'寄信去郵筒',thx:'封信寄咗出去喇！多謝河馬！'},
+  {id:'ramen',ico:'🍜',tico:'👷',give:{kind:'vendor',x:65.5,z:40.5,yaw:Math.PI},item:'ramen',to:{kind:'casual',top:'#ff9f1a',bot:'#3a4a63',x:52,z:-62,yaw:Math.PI},
+    ask:'熱辣辣拉麵！幫我送去鐵塔公園俾工人哥哥！',hud:'送拉麵去鐵塔公園',thx:'好香呀！多謝河馬！'},
+  {id:'parcel',ico:'📦',tico:'👵',give:{kind:'casual',top:'#3f7fd0',bot:'#2f3e5c',x:33,z:-14,yaw:0},item:'parcel',to:{kind:'old',x:80,z:51.5,yaw:Math.PI},yard:1,
+    ask:'有個包裹，幫我送俾河邊花園嘅婆婆呀！',hud:'送包裹俾婆婆',blk:'紙箱擋住咗門口！用手指拖開啲紙箱！',thx:'多謝河馬幫我送包裹！'},
+  {id:'cat',ico:'🐱',tico:'🐱',bico:'👧',give:{kid:true,x:30,z:-60,yaw:0},find:'cat',
+    ask:'我隻貓仔唔見咗！幫我搵返佢呀！',hud:'搵貓仔',hud2:'帶貓仔返去',blk:'道閘閂住咗！用手指拉開道閘！',got:'喵！搵到貓仔喇！',thx:'多謝你搵返我隻貓仔！'},
+  {id:'balloon',ico:'🎈',tico:'🎈',bico:'👦',give:{kid:true,x:-45,z:20,yaw:0},find:'balloon',
+    ask:'我個氣球飛咗上樹！幫我攞返落嚟呀！',hud:'攞返個氣球',hud2:'帶氣球返去',blk:'撳一下棵樹，搖個氣球落嚟！',got:'攞到氣球喇！',thx:'多謝河馬！我好鍾意呢個氣球！'},
+];
+// 圍欄花園：gA 鐵塔公園東北角（南邊開門閘，入面有貓仔）；yB 河邊東南角（北邊門口畀紙箱擋住，入面有婆婆）
+// 欄要喺導航格中心線上（x.5／z.5），否則 navRecheck 嘅探測盒會漏咗佢；門口中心喺整數，留兩格空位
+const QPLACE={gA:{x0:70.5,x1:80.5,z0:-89.5,z1:-81.5,gc:76,gw:2.8,side:'s'},yB:{x0:75.5,x1:85.5,z0:46.5,z1:54.5,gc:80,gw:2.8,side:'n'},tree:{x:-17,z:31}};
+
+/* ---------- 貼圖 ---------- */
+function qMarkTex(){const W=256,H=300,[c,x]=cv(W,H);
+  const bub=(s,col)=>{x.fillStyle=col;x.beginPath();x.arc(128,124,104*s,0,TAU);x.fill();x.beginPath();x.moveTo(128-26*s,206);x.lineTo(128,214+56*s);x.lineTo(128+26*s,206);x.closePath();x.fill();};
+  x.shadowColor='rgba(30,40,60,.3)';x.shadowBlur=14;x.shadowOffsetY=5;bub(1,'#ffb21e');x.shadowColor='transparent';bub(.9,'#fffaf0');
+  x.font=`900 176px ${RNDF}`;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=16;x.strokeStyle='#fff';x.strokeText('?',128,134);x.fillStyle='#f0701a';x.fillText('?',128,134);return T(c);}
+// 目的地上面：圓牌（係乜嘢／邊個）＋向下大箭嘴
+function qBeaconTex(ico){if(QST.bTex[ico])return QST.bTex[ico];const W=256,H=384,[c,x]=cv(W,H);x.lineJoin='round';
+  const ar=()=>{x.beginPath();x.moveTo(128,374);x.lineTo(34,262);x.lineTo(90,262);x.lineTo(90,206);x.lineTo(166,206);x.lineTo(166,262);x.lineTo(222,262);x.closePath();};
+  x.shadowColor='rgba(30,40,60,.35)';x.shadowBlur=12;x.shadowOffsetY=4;ar();x.lineWidth=18;x.strokeStyle='#fff';x.stroke();x.shadowColor='transparent';x.fillStyle='#ff8a1f';ar();x.fill();
+  x.shadowColor='rgba(30,40,60,.3)';x.shadowBlur=12;x.shadowOffsetY=4;x.fillStyle='#fff';x.beginPath();x.arc(128,104,98,0,TAU);x.fill();x.shadowColor='transparent';
+  x.lineWidth=12;x.strokeStyle='#ff8a1f';x.beginPath();x.arc(128,104,90,0,TAU);x.stroke();
+  x.font=`112px ${MM_EMO}`;x.textAlign='center';x.textBaseline='middle';x.fillText(ico,128,112);
+  return QST.bTex[ico]=T(c);}
+// 河馬前面地下：橙色箭嘴（尖頭向上＝向前）
+function qArrowTex(){const [c,x]=cv(128,192);x.lineJoin='round';
+  const ar=()=>{x.beginPath();x.moveTo(64,12);x.lineTo(118,86);x.lineTo(84,86);x.lineTo(84,180);x.lineTo(44,180);x.lineTo(44,86);x.lineTo(10,86);x.closePath();};
+  ar();x.lineWidth=14;x.strokeStyle='rgba(255,255,255,.95)';x.stroke();x.fillStyle='#ff8a1f';ar();x.fill();return T(c);}
+
+/* ---------- 件嘢（底喺 y=0） ---------- */
+function qItem(id){const g=new THREE.Group(),gs=[];
+  if(id==='letter'){gs.push(boxG(.58,.05,.42,0,.025,0,'#fff4e2'));
+    gs.push(colGeo(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-.28,.2),new THREE.Vector2(.28,.2),new THREE.Vector2(0,-.05)])).rotateX(-Math.PI/2).translate(0,.053,0),'#f2d6b3'));
+    gs.push(colGeo(new THREE.CylinderGeometry(.06,.06,.02,14).translate(0,.062,.03),'#e8424f'));}
+  else if(id==='ramen'){gs.push(colGeo(new THREE.CylinderGeometry(.27,.16,.22,18).translate(0,.11,0),'#d9463b'));
+    gs.push(colGeo(new THREE.TorusGeometry(.26,.02,6,22).rotateX(Math.PI/2).translate(0,.22,0),'#fff3e0'));
+    gs.push(colGeo(new THREE.CircleGeometry(.25,20).rotateX(-Math.PI/2).translate(0,.2,0),'#f4cf6e'));
+    gs.push(colGeo(new THREE.SphereGeometry(.075,10,6).scale(1,.5,1).translate(.09,.215,.05),'#fffaf0'),colGeo(new THREE.SphereGeometry(.038,8,5).scale(1,.5,1).translate(.09,.24,.05),'#ffb300'));
+    gs.push(boxG(.15,.012,.11,-.1,.21,-.06,'#1f3b2a',.4),colGeo(new THREE.CylinderGeometry(.045,.045,.02,10).translate(-.02,.215,.13),'#ffd7e0'));
+    for(const a of [.3,.42])gs.push(colGeo(new THREE.CylinderGeometry(.009,.009,.5,5).rotateZ(Math.PI/2).rotateY(a).translate(0,.25,.02),'#c99a5b'));}
+  else if(id==='parcel'){const m=cloneTpl('parcel');m.scale.setScalar(1.8);const b=new THREE.Box3().setFromObject(m);m.position.y=-b.min.y;g.add(m);return g;}
+  else if(id==='balloon'){// 個波喺 1.75 米高，條繩由 0 開始（拎住／綁住嗰點）
+    gs.push(colGeo(new THREE.SphereGeometry(.36,18,14).scale(1,1.18,1).translate(0,1.78,0),'#ff4d6d'),colGeo(new THREE.ConeGeometry(.065,.1,8).rotateX(Math.PI).translate(0,1.33,0),'#ff4d6d'));
+    gs.push(colGeo(new THREE.SphereGeometry(.09,8,6).translate(-.13,1.95,.27),'#ffd0da'));
+    const s=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,1.3,4).translate(0,.65,0),new THREE.MeshBasicMaterial({color:'#ffffff'}));g.add(s);}
+  if(gs.length){const m=new THREE.Mesh(merge(gs),getMat('paint'));m.castShadow=true;g.add(m);}
+  return g;}
+
+/* ---------- 圍欄花園（白色尖頭木欄，合併做一個 mesh；每條邊一舊碰撞） ---------- */
+function qFence(P){const gs=[],H=1.0,C='#fbf6ec',Pc='#e2cfae',{x0,x1,z0,z1,gc,gw,side}=P;
+  const seg=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.1)return;const ux=(bx-ax)/L,uz=(bz-az)/L,ry=Math.atan2(-uz,ux);
+    for(const y of [.32,.72])gs.push(boxG(L,.07,.04,(ax+bx)/2,y,(az+bz)/2,Pc,ry));
+    const n=Math.max(1,Math.round(L/.24));for(let i=0;i<=n;i++){const t=i/n,x=ax+(bx-ax)*t,z=az+(bz-az)*t;gs.push(boxG(.1,H,.045,x,H/2,z,C,ry),colGeo(new THREE.ConeGeometry(.072,.11,4).rotateY(Math.PI/4+ry).translate(x,H+.055,z),C));}
+    sBox((ax+bx)/2,.7,(az+bz)/2,L/2,.7,.09,ry);};
+  const a=gc-gw/2,b=gc+gw/2,zs=side==='n'?z0:z1;
+  seg(x0,z0,x0,z1);seg(x1,z0,x1,z1);seg(x0,side==='n'?z1:z0,x1,side==='n'?z1:z0);seg(x0,zs,a,zs);seg(b,zs,x1,zs);
+  for(const [x,z] of [[x0,z0],[x1,z0],[x0,z1],[x1,z1]])gs.push(boxG(.17,1.16,.17,x,.58,z,Pc));
+  for(const x of [a,b]){gs.push(boxG(.2,1.3,.2,x,.65,zs,Pc),colGeo(new THREE.SphereGeometry(.13,10,8).translate(x,1.38,zs),'#ffd36b'));}
+  // 花：一叢叢圓點
+  const fc=['#ff7aa2','#ffd23f','#ff9b54','#c77dff','#ffffff'];
+  for(let i=0;i<14;i++){const x=rand(x0+.6,x1-.6),z=rand(z0+.6,z1-.6);if(Math.abs(x-gc)<1.6&&Math.abs(z-zs)<2.2)continue;const col=pick(fc);
+    gs.push(colGeo(new THREE.SphereGeometry(.2,8,6).scale(1,.55,1).translate(x,.1,z),'#4f9a46'));for(let k=0;k<4;k++)gs.push(colGeo(new THREE.SphereGeometry(.07,6,5).translate(x+rand(-.16,.16),.22,z+rand(-.16,.16)),col));}
+  const m=new THREE.Mesh(merge(gs),getMat('paint'));m.castShadow=true;m.receiveShadow=true;scene.add(m);
+  return {via:{x:gc,z:side==='n'?z0-2.6:z1+2.6},gx:gc,gz:zs};}
+
+/* ---------- 機關：趟閘（slide）、開門閘（swing）、紙箱（box） ---------- */
+function movPose(M){if(M.kind==='slide'){M.m.position.x=M.bx+M.ax*M.L*M.u;M.m.position.z=M.bz+M.az*M.L*M.u;}
+  else if(M.kind==='swing')M.g.rotation.y=M.r0+M.rs*M.u*M.maxA;
+  else{M.m.position.set(M.x,(M.drag?.3:0)+Math.max(0,M.hop),M.z);M.m.rotation.set(M.drag?.06:0,M.ry,M.drag?-.05:0);}}
+function movOpen(M,quiet){if(M.open)return;M.open=true;M.closing=false;M.want=1;if(M.col){removeCollider(M.col);M.col=null;}QST.ver++;
+  qNav(...M.nb);
+  if(!quiet){const p=M.c().clone();play('creak',p,.9);later(.55,()=>{play('sparkle',p,.8);emit('star',_qv.set(p.x,1.4,p.z),16,{spread:.8,vr:1.8});});}
+  if(M.onOpen)M.onOpen();}
+function movClose(M){M.open=false;M.want=0;M.closing=true;}
+function movGrab(M,sx,sy){if(M.open&&M.kind!=='box')return false;const p=planeAt(sx,sy,M.kind==='box'?.5:.8);if(!p)return false;
+  MOVG={M,p0:p.clone(),u0:M.u,x0:M.x,z0:M.z,a0:M.kind==='swing'?Math.atan2(p.x-M.hx,p.z-M.hz):0};M.drag=true;M.anim=null;
+  play(M.kind==='box'?'wood':'creak',M.c(),.5);if(M.kind==='box')emit('dust',_qv.set(M.x,.1,M.z),5,{spread:.4,vr:.6});return true;}
+function movDrag(sx,sy){const g=MOVG;if(!g)return;const M=g.M,p=planeAt(sx,sy,M.kind==='box'?.5:.8);if(!p)return;
+  if(M.kind==='slide')M.u=clamp(g.u0+((p.x-g.p0.x)*M.ax+(p.z-g.p0.z)*M.az)/M.L,0,1);
+  else if(M.kind==='swing')M.u=clamp(g.u0+angDiff(g.a0,Math.atan2(p.x-M.hx,p.z-M.hz))/(M.rs*M.maxA),0,1);
+  else{const A=M.area;M.x=clamp(g.x0+p.x-g.p0.x,A[0],A[1]);M.z=clamp(g.z0+p.z-g.p0.z,A[2],A[3]);}
+  movPose(M);}
+function movDrop(){const g=MOVG;MOVG=null;if(!g)return;const M=g.M;M.drag=false;
+  if(M.kind==='box'){movBoxSet(M,g.x0,g.z0);return;}
+  if(M.u>.42)movOpen(M);else{M.want=0;play('creak',M.c(),.4);}}
+function movTap(M){if(M.kind==='box'){if(M.anim)return;const ox=M.x,oz=M.z,A=M.area;M.anim={ax:ox,az:oz,bx:clamp(ox+M.aside[0]*1.9,A[0],A[1]),bz:clamp(oz+M.aside[1]*1.9,A[2],A[3]),k:0};play('wood',M.c(),.6);return;}
+  if(M.open)return;M.want=Math.min(1,Math.max(M.u,M.want)+.36);play('creak',M.c(),.6);}
+// 紙箱放低：唔好壓住河馬、唔好疊埋第二個箱；砌返碰撞、重新計路
+function movBoxSet(M,ox,oz){const hp=hipPos();let dx=M.x-hp.x,dz=M.z-hp.z,d=Math.hypot(dx,dz);if(d<1.6){if(d<.01){dx=1;dz=0;d=1;}M.x=hp.x+dx/d*1.6;M.z=hp.z+dz/d*1.6;}
+  for(const B of MOVS){if(B===M||B.kind!=='box')continue;let ex=M.x-B.x,ez=M.z-B.z,e=Math.hypot(ex,ez);if(e<1.45){if(e<.01){ex=1;ez=0;e=1;}M.x=B.x+ex/e*1.45;M.z=B.z+ez/e*1.45;}}
+  const A=M.area;M.x=clamp(M.x,A[0],A[1]);M.z=clamp(M.z,A[2],A[3]);M.hop=0;movPose(M);
+  if(M.col)removeCollider(M.col);M.col=sBox(M.x,.75,M.z,M.sx/2,.75,M.sz/2,M.ry);QST.ver++;
+  qNav(Math.min(ox,M.x)-2,Math.max(ox,M.x)+2,Math.min(oz,M.z)-2,Math.max(oz,M.z)+2);
+  play('heavy',_qv.set(M.x,.4,M.z),.6);emit('dust',_qv.set(M.x,.1,M.z),8,{spread:.5,vr:.8});}
+function updMov(dt){for(const M of MOVS){
+    if(M.kind==='box'){const A=M.anim;if(A&&!M.drag){A.k=Math.min(1,A.k+dt/.45);M.x=lerp(A.ax,A.bx,A.k);M.z=lerp(A.az,A.bz,A.k);M.hop=Math.sin(A.k*Math.PI)*.35;if(A.k>=1){M.anim=null;movBoxSet(M,A.ax,A.az);}}
+      movPose(M);continue;}
+    if(M.drag)continue;const tgt=M.open?1:M.want;M.u=damp(M.u,tgt,M.open?3.4:6,dt);if(Math.abs(M.u-tgt)<.003)M.u=tgt;
+    if(!M.open&&M.want>=1&&M.u>.96)movOpen(M);
+    if(M.closing&&M.u<.02){M.closing=false;M.u=0;M.col=M.mkCol();QST.ver++;qNav(...M.nb);}
+    movPose(M);}}
+
+/* ---------- 開始：砌花園、機關、出題人 ---------- */
+function qPed(o){let x=o.x,z=o.z;if(NAV.ok){const k=nearFree(x,z,6);if(k>=0){const c=cellXZ(k);x=c.x;z=c.z;}}
+  const p=newPed({kid:!!o.kid,kind:o.kind,top:o.top,bot:o.bot,x,z,yaw:o.yaw||0});if(!p)return null;
+  p.vendor={x,z,yaw:o.yaw||0};p.st='stand';p.phone=false;p.cam=0;p.tw=rand(2,5);return p;}
+// 長櫈、冷氣機得 0.9 米高，導航格（探 1.1 米以上）睇唔到 → 撳人自動行路會撞上去、爬咗上去卡住；ver13 將佢哋嗰幾格標做障礙
+function qLowNav(){if(!NAV.ok)return;const F=NAV.fix||(NAV.fix=new Set()),box=[];
+  for(const id of ['bench','acunit']){const I=INST[id];if(!I||!I.mats)continue;
+    for(const m of I.mats){const e=m.elements,x=e[12],z=e[14];if(Math.abs(x)>100||z>86||z<-100)continue;
+      for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const cx=Math.floor(x)+dx+.5,cz=Math.floor(z)+dz+.5;if(Math.hypot(cx-x,cz-z)<=1.05){const k=navK(cx,cz);if(k>=0)F.add(k);}}
+      box.push([x-2,x+2,z-2,z+2]);}}
+  for(const b of box)navRecheck(...b);}
+function initQuest(){
+  qLowNav();
+  QST.qTex=qMarkTex();
+  // 目的地大箭嘴（隔住屋都睇到）、地下箭嘴
+  {const m=new THREE.SpriteMaterial({map:qBeaconTex('📮'),transparent:true,depthWrite:false,depthTest:false,fog:false});QST.beacon=new THREE.Sprite(m);QST.beacon.center.set(.5,0);QST.beacon.renderOrder=20;QST.beacon.visible=false;scene.add(QST.beacon);QST.bIco='📮';}
+  {const g=new THREE.PlaneGeometry(1.15,1.72).rotateX(-Math.PI/2);const m=new THREE.MeshBasicMaterial({map:qArrowTex(),transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-4});
+    QST.gArr=new THREE.Mesh(g,m);QST.gArr.renderOrder=4;QST.gArr.visible=false;scene.add(QST.gArr);}
+  // 河馬背脊（孭嘢嘅位）：心口同屁股兩條骨中間
+  {const H=HIPPO;H.model.updateMatrixWorld(true);QST.body=[H.model.getObjectByName('chest'),H.model.getObjectByName('hips')].filter(Boolean);
+    if(QST.body.length){qBack(_qv);QST.cy=1.16-(_qv.y-QST.cy-H.root.position.y);}}
+  // 河馬屋趟閘：開波閂住，小朋友自己拉開（zoo.js 本身會自動開，ver13 改咗）
+  const Gt=ZOO.gate;
+  if(Gt&&!ZOO.open){const M={kind:'slide',id:'zg',m:Gt.m,bx:Gt.x0,bz:Gt.m.position.z,ax:1,az:0,L:Gt.W,u:0,want:0,open:false,col:Gt.col,nb:[-79,-72.5,35,39.5],
+      say:'用手指拉開道閘，河馬就可以出去玩喇！',
+      hit:(o,d)=>{const x=Gt.m.position.x,z=Gt.m.position.z;return rayBox(o,d,[x-.2,x+Gt.W+.2,0,1.7,z-.55,z+.55]);},
+      c:()=>_qh.set(Gt.m.position.x+Gt.W/2,1,Gt.m.position.z),
+      hintP:(a,b)=>{const x=Gt.m.position.x+Gt.W*.3,z=Gt.m.position.z-.12;a.set(x,1.0,z);b.set(x+Math.max(.8,Gt.W*(1-M.u)*.85),1.0,z);},
+      onOpen:()=>{ZOO.open=true;Gt.col=null;}};
+    MOVS.push(M);QST.zg=M;}
+  // 貓仔花園（開門閘）
+  {const P=QPLACE.gA,F=qFence(P),hx=P.gc-P.gw/2,hz=P.z1,W=P.gw-.08,gs=[],col='#4f8fdc';
+    gs.push(boxG(W,.09,.06,W/2,.95,0,col),boxG(W,.09,.06,W/2,.22,0,col),boxG(.09,1.0,.07,.05,.55,0,col),boxG(.09,1.0,.07,W-.05,.55,0,col));
+    for(let x=.24;x<W-.12;x+=.2)gs.push(boxG(.06,.78,.035,x,.585,0,'#ffffff'));
+    gs.push(colGeo(new THREE.CylinderGeometry(.22,.22,.04,22).rotateX(Math.PI/2).translate(W/2,.6,.05),'#ffe08a'));
+    const g=new THREE.Group();g.position.set(hx,0,hz);const lm=new THREE.Mesh(merge(gs),getMat('paint'));lm.castShadow=true;g.add(lm);
+    {const [c,x]=cv(128,128);x.font=`92px ${MM_EMO}`;x.textAlign='center';x.textBaseline='middle';x.fillText('🐱',64,70);const em=new THREE.MeshBasicMaterial({map:T(c),transparent:true});
+      for(const sd of [-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.36,.36),em);p.position.set(W/2,.6,sd*.075);if(sd<0)p.rotation.y=Math.PI;g.add(p);}}
+    scene.add(g);
+    const M={kind:'swing',id:'gA',g,hx,hz,W,r0:0,rs:-1,maxA:1.75,u:0,want:0,open:false,nb:[hx-2,hx+W+2,hz-3.5,hz+3.5],
+      mkCol:()=>sBox(P.gc,.7,hz,P.gw/2,.7,.1),
+      hit:(o,d)=>{const a=M.r0+M.rs*M.u*M.maxA,cx=M.hx+Math.cos(a)*M.W/2,cz=M.hz-Math.sin(a)*M.W/2;return rayCyl(o,d,cx,cz,M.W*.56,0,1.5);},
+      c:()=>{const a=M.r0+M.rs*M.u*M.maxA;return _qh.set(M.hx+Math.cos(a)*M.W/2,1,M.hz-Math.sin(a)*M.W/2);},
+      hintP:(a,b)=>{const a0=M.r0+M.rs*M.u*M.maxA,R=M.W*.82,a1=a0+M.rs*1.15;a.set(M.hx+Math.cos(a0)*R,.9,M.hz-Math.sin(a0)*R);b.set(M.hx+Math.cos(a1)*R,.9,M.hz-Math.sin(a1)*R);}};
+    M.col=M.mkCol();MOVS.push(M);QST.gA={M,via:F.via,gx:F.gx,gz:F.gz};
+    qNav(P.x0-1.5,P.x1+1.5,P.z0-1.5,P.z1+1.5);
+    // 貓仔：坐喺花園入面個墊上面
+    const kx=P.gc,kz=P.z0+2.2,km=cloneTpl('cat');km.scale.setScalar(1.15);const kb=new THREE.Box3().setFromObject(km);const g2=new THREE.Group();km.position.y=-kb.min.y;g2.add(km);
+    g2.position.set(kx,0,kz);scene.add(g2);
+    const cush=new THREE.Mesh(merge([colGeo(new THREE.CylinderGeometry(.42,.45,.1,18).translate(kx,.05,kz),'#f58fb0')]),getMat('paint'));cush.receiveShadow=true;scene.add(cush);
+    QST.kit={m:g2,hx:kx,hz:kz,hy:0,st:'home',hop:0,meow:0};}
+  // 婆婆花園（門口有紙箱擋住）
+  {const P=QPLACE.yB,F=qFence(P);qNav(P.x0-1.5,P.x1+1.5,P.z0-1.5,P.z1+1.5);QST.yB={via:F.via,gx:F.gx,gz:F.gz};
+    const A=[P.x0-1.4,P.x1+1.4,P.z0-5.4,P.z0-.4];
+    for(const b of [{x:P.gc-.7,z:P.z0-.55,ry:.04,aside:[-.94,-.34]},{x:P.gc+.72,z:P.z0-.52,ry:-.04,aside:[.94,-.34]}]){
+      const m=cloneTpl('box');m.scale.setScalar(2.3);const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3());const g=new THREE.Group();m.position.y=-bb.min.y;g.add(m);scene.add(g);
+      const M={kind:'box',id:'box',m:g,x:b.x,z:b.z,hx:b.x,hz:b.z,ry:b.ry,sx:sz.x,sz:sz.z,aside:b.aside,area:A,hop:0,anim:null,drag:false,col:null,
+        hit:(o,d)=>raySph(o,d,_qh.set(M.x,.5+M.hop,M.z),.85),c:()=>_qh.set(M.x,.6,M.z),
+        hintP:(a,c)=>{a.set(M.x,.85,M.z);c.set(M.x+M.aside[0]*2,.85,M.z+M.aside[1]*2);}};
+      M.col=sBox(M.x,.75,M.z,M.sx/2,.75,M.sz/2,M.ry);movPose(M);MOVS.push(M);}
+    qNav(A[0]-1,A[1]+1,A[2]-1,P.z0+1.5);}
+  // 樹上嘅氣球
+  {const t=QPLACE.tree,m=qItem('balloon');const b={m,x:t.x+1.5,y:2.7,z:t.z+.6,st:'tree'};m.position.set(b.x,b.y,b.z);scene.add(m);QST.bal=b;}
+  // 出題人、收貨人
+  for(const d of QDEF){const p=qPed(d.give);if(!p)continue;const Q={d,ped:p,toPed:null,cool:0,reset:false,k:0,ph:rand(0,TAU),spr:null};
+    if(d.to){Q.toPed=qPed(d.to);if(!Q.toPed){continue;}Q.toPed.qto=Q;}
+    p.quest=Q;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:QST.qTex,transparent:true,depthWrite:false}));s.center.set(.5,.1);s.renderOrder=5;s.visible=false;scene.add(s);Q.spr=s;
+    addTap(()=>_qb.set(p.x,0,p.z),.8,0,(p.kid?1.4:1.95)*p.s+1.6,()=>questPed(p));
+    QST.list.push(Q);}
+  QST.hud=$('#questHud');QST.card=$('#questCard');QST.hand=$('#questHand');
+  if(QST.hud)QST.hud.addEventListener('click',e=>{e.stopPropagation();initAudio();if(QST.cur){mmOpen(true);play('pop',null,.5);}});
+  QST.ok=true;}
+
+/* ---------- 河馬背脊位置 ---------- */
+function qBack(out){const B=QST.body;if(!B||!B.length)return out.copy(hipPos()).setY(hipPos().y+1.2);out.set(0,0,0);for(const b of B){b.getWorldPosition(_qa);out.add(_qa);}out.multiplyScalar(1/B.length);out.y+=QST.cy;return out;}
+
+/* ---------- 任務狀態 ---------- */
+function qAvail(Q){return !QST.cur&&!!Q.ped&&G.t>=Q.cool&&!Q.reset;}
+function qTgt(C){const Q=C.Q,d=Q.d,o=C.tg||(C.tg={});o.via=null;o.blk=false;o.ped=null;o.post=false;
+  if(C.st==='find'){if(d.find==='cat'){const K=QST.kit.m.position;o.x=K.x;o.z=K.z;o.r=2.1;o.by=.75;o.ico='🐱';o.via=QST.gA.via;o.blk=!QST.gA.M.open;}
+    else{const b=QST.bal;o.x=b.x;o.z=b.z;o.r=0;o.by=b.y+2.3;o.ico='🎈';}return o;}
+  if(C.st==='back'){const p=Q.ped;o.x=p.x;o.z=p.z;o.r=2.7;o.by=(p.kid?1.35:1.95)*p.s+.15;o.ico=d.bico||d.ico;o.ped=p;return o;}
+  if(d.post){const S=SPOT.post;o.x=S.x;o.z=S.z;o.r=2.6;o.by=1.5;o.ico=d.tico;o.post=true;return o;}
+  const p=Q.toPed;o.x=p.x;o.z=p.z;o.r=2.7;o.by=(p.kid?1.35:1.95)*p.s+.15;o.ico=d.tico;o.ped=p;
+  if(d.yard){o.via=QST.yB.via;o.blk=!QST.yOpen;}return o;}
+function yardBlocked(){const P=QPLACE.yB,out=[];for(const M of MOVS)if(M.kind==='box'&&Math.abs(M.x-P.gc)<2.4&&M.z>P.z0-2.6)out.push(M);return out;}
+// 婆婆花園行唔行得入：由門口外面揾路去婆婆度（紙箱郁完、導航格更新咗先計）
+function yardCheck(){const B=QST.yB,Q=QST.list.find(q=>q.d.yard);if(!B||!Q||!Q.toPed)return;const g=Q.toPed,pts=navPath(B.via.x,B.via.z,g.x,g.z),e=pts&&pts[pts.length-1];
+  QST.yOpen=!!(e&&Math.hypot(e.x-g.x,e.z-g.z)<1.6);}
+// 路線：每 1.5 秒（或者河馬行開咗／機關郁咗）重新計；目的地圍住咗就先去機關前面
+function qRoute(force){const C=QST.cur;if(!C){QST.route=null;return;}const hp=hipPos(),T=qTgt(C);
+  if(!force&&G.t<QST.rT&&Math.hypot(hp.x-QST.rx,hp.z-QST.rz)<2.5&&QST.rv===QST.ver)return;
+  QST.rT=G.t+1.5;QST.rx=hp.x;QST.rz=hp.z;QST.rv=QST.ver;let pts=null;
+  if(!T.blk){pts=navPath(hp.x,hp.z,T.x,T.z);const e=pts&&pts[pts.length-1];if(e&&Math.hypot(e.x-T.x,e.z-T.z)>Math.max(T.r,1.5)+1.5)pts=null;}
+  if(!pts&&T.via){const p2=navPath(hp.x,hp.z,T.via.x,T.via.z);pts=p2?[...p2,{x:T.x,z:T.z}]:null;}
+  QST.route=pts||[{x:T.x,z:T.z}];}
+function qSay(t){if(t&&!MELON.on)try{QB.say(t);}catch(e){}}
+function qCard(ico,txt,ms=2600){const el=QST.card;if(!el)return;$('#qcIco').textContent=ico;$('#qcTxt').textContent=txt;el.classList.remove('hidden','in');void el.offsetWidth;el.classList.add('in');QST.cardT=G.t+ms/1000;}
+function qGoTo(p){const hp=hipPos();const dx=hp.x-p.x,dz=hp.z-p.z,d=Math.hypot(dx,dz)||1;const ok=navGo(p.x+dx/d*1.8,p.z+dz/d*1.8);if(ok){CAM.follow=true;play('ding',null,.4);}return ok;}
+function qHead(p){return _qv.set(p.x,(p.kid?1.45:2.05)*p.s+.35,p.z);}
+// 撳出題人／收貨人
+function questPed(p){const C=QST.cur,hp=hipPos(),d=Math.hypot(hp.x-p.x,hp.z-p.z);
+  if(p.quest){const Q=p.quest;
+    if(C){if(C.Q===Q){if(C.st==='back'&&d>2.6)qGoTo(p);else qCard(Q.d.ico,(C.st==='back'&&Q.d.hud2)||Q.d.hud,1800);return;}
+      vendorAct(p,'wave');popText('做完先再幫我啦！',qHead(p),'gold');return;}
+    if(!qAvail(Q)){vendorAct(p,'wave');emit('heart',qHead(p),5,{spread:.25,vr:.7,v:{x:0,y:1.4,z:0}});play('pop',p.v3,.5);return;}
+    if(d<3.4){qStart(Q);return;}
+    if(qGoTo(p))QST.want=Q;return;}
+  if(p.qto&&C&&C.Q===p.qto&&C.st==='go'){if(d>2.6)qGoTo(p);return;}
+  vendorAct(p,'wave');play('pop',p.v3,.5);popText(pick(['你好！','哈囉！','早晨！']),qHead(p),'pink');}
+function qStart(Q){const p=Q.ped,d=Q.d;QST.want=null;if(QST.carry){if(QST.bal&&QST.carry.m===QST.bal.m)QST.bal.st='tree';else scene.remove(QST.carry.m);QST.carry=null;}
+  const C=QST.cur={Q,st:d.find?'find':'go',t0:G.t,key:d.id+':'+Math.round(G.t)};QST.ver++;QST.hudKey='';
+  vendorAct(p,'wave');play('chime',p.v3,.6);emit('star',qHead(p),10,{spread:.4,vr:1.2});
+  qCard(d.ico,d.ask,3400);qSay(d.ask);
+  if(d.item){const m=qItem(d.item);m.position.set(p.x,(p.kid?.9:1.2)*p.s,p.z);scene.add(m);QST.carry={m,k:0,a:m.position.clone(),id:d.item};later(.15,()=>play('whoosh',p.v3,.5));}
+  qRoute(true);}
+function qFound(C){const Q=C.Q,d=Q.d;C.st='back';QST.ver++;QST.hudKey='';QST.kit.st='follow';
+  const k=QST.kit.m.position;play('nya',k,.9);emit('heart',_qv.set(k.x,.9,k.z),8,{spread:.3,vr:1,v:{x:0,y:1.6,z:0}});qCard('🐱',d.got,2000);qSay(d.got);qRoute(true);}
+function questTree(x,z){const b=QST.bal,t=QPLACE.tree;if(!b||Math.hypot(x-t.x,z-t.z)>1.6||b.st!=='tree')return;
+  const C=QST.cur,hp=hipPos(),near=Math.hypot(hp.x-t.x,hp.z-t.z)<9;b.wob=1;play('squeak',b.m.position,.5);
+  if(!C||C.Q.d.find!=='balloon'||C.st!=='find')return;
+  if(!near){popText('行近啲先！',_qv.set(b.x,b.y+2.4,b.z),'gold');return;}
+  b.st='carry';QST.carry={m:b.m,k:0,a:b.m.position.clone(),id:'balloon',slow:1};C.st='back';QST.ver++;QST.hudKey='';
+  later(.3,()=>play('giggle',hp,.6));qCard('🎈',C.Q.d.got,2000);qSay(C.Q.d.got);qRoute(true);}
+function qDone(){const C=QST.cur,Q=C.Q,d=Q.d,T=qTgt(C),K=QST.carry,rp=T.ped;QST.cur=null;QST.ver++;QST.hudKey='';QST.route=null;QST.want=null;
+  const to=_qa.set(T.x,T.post?1.15:(rp?(rp.kid?.8:1.15)*rp.s:1),T.z).clone();
+  if(d.find==='cat'){const k=QST.kit;k.st='with';const a=k.m.position.clone(),b=new THREE.Vector3(rp.x+.65,0,rp.z+.25);
+    tween(700,t=>{k.m.position.lerpVectors(a,b,t);k.m.position.y=Math.sin(t*Math.PI)*.7;k.m.rotation.y=Math.atan2(rp.x-b.x,rp.z-b.z);}).then(()=>play('nya',b,.8));}
+  else if(K){QST.carry=null;const m=K.m,a=m.position.clone();
+    if(d.find==='balloon'){const b=QST.bal;b.st='fly';tween(650,t=>{m.position.lerpVectors(a,_qb.set(rp.x+.3,.72*rp.s,rp.z),t);m.position.y+=Math.sin(t*Math.PI)*.6;}).then(()=>{if(b.st==='fly')b.st='held';});}
+    else tween(650,t=>{m.position.lerpVectors(a,to,t);m.position.y+=Math.sin(t*Math.PI)*1.1;m.rotation.y+=.12;if(T.post)m.scale.setScalar(1-t*.7);}).then(()=>{if(T.post){scene.remove(m);return;}later(2.2,()=>scene.remove(m));});}
+  if(T.post){const S=SPOT.post;later(.65,()=>{if(S.obj)wob(S.obj,.05,.7);play('mail',_qv.set(S.x,1.2,S.z),.9);});}
+  if(rp)later(.55,()=>{vendorAct(rp,'clap');emit('heart',qHead(rp),7,{spread:.3,vr:.8,v:{x:0,y:1.5,z:0}});if(d.item==='ramen')play('slurp',rp.v3,.7);});
+  later(.75,()=>{play('fanfare',null,.55);emit('confetti',_qv.set(T.x,2.8,T.z),40,{spread:1.3,vr:2.4,v:{x:0,y:2.6,z:0}});});
+  SAVE.qd=(SAVE.qd||0)+1;writeSave();
+  qCard('⭐',d.thx,2800);qSay(d.thx);
+  Q.cool=G.t+120;Q.reset=true;}
+// 過咗兩分鐘：擺返原位（河馬行開咗先擺，唔會喺佢面前突然變）
+function qReset(Q){const d=Q.d,hp=hipPos(),far=(x,z,r)=>Math.hypot(hp.x-x,hp.z-z)>r;
+  if(d.find==='cat'){const K=QST.kit,A=QST.gA,p=Q.ped;if(!far(p.x,p.z,20)||!far(A.gx,A.gz,15))return false;K.st='home';K.m.position.set(K.hx,0,K.hz);if(A.M.open)movClose(A.M);}
+  else if(d.find==='balloon'){const b=QST.bal,p=Q.ped,t=QPLACE.tree;if(!far(p.x,p.z,18)||!far(t.x,t.z,14))return false;b.st='tree';b.m.position.set(b.x,b.y,b.z);b.m.rotation.set(0,0,0);}
+  else if(d.yard){const B=QST.yB;if(!far(B.gx,B.gz,16))return false;for(const M of MOVS)if(M.kind==='box'&&!M.drag){const ox=M.x,oz=M.z;M.x=M.hx;M.z=M.hz;M.anim=null;movBoxSet(M,ox,oz);}}
+  return true;}
+
+/* ---------- 每幀 ---------- */
+function updQuest(dt){if(!QST.ok)return;const act=G.screen==='play'&&G.toy==='city',hp=hipPos(),t=G.t;
+  updMov(dt);
+  // 「？」泡泡
+  for(const Q of QST.list){if(Q.reset&&t>=Q.cool&&qReset(Q))Q.reset=false;
+    const p=Q.ped,av=qAvail(Q);Q.k=av?Math.min(1,Q.k+dt*2.4):Math.max(0,Q.k-dt*4);const kk=av?easeOB(Q.k):Q.k;
+    const near=Math.hypot(hp.x-p.x,hp.z-p.z),pul=av&&near<8?1+.09*Math.sin(t*7):1;
+    Q.spr.position.set(p.x,(p.kid?1.3:1.84)*p.s+.42+Math.sin(t*2.4+Q.ph)*.1,p.z);Q.spr.scale.set(1.3*kk*pul,1.52*kk*pul,1);Q.spr.visible=kk>.01;}
+  // 撳咗出題人：行到佢面前就開始
+  const W=QST.want;if(W){const p=W.ped,d=Math.hypot(hp.x-p.x,hp.z-p.z);if(d<3.4&&act&&!MELON.on){qStart(W);}else if(!NAVP.path||!qAvail(W))QST.want=null;}
+  const C=QST.cur;
+  if(C&&act&&!HIPPO.lock&&!MELON.on){const T=qTgt(C),dd=Math.hypot(hp.x-T.x,hp.z-T.z);
+    if(C.st==='find'){if(C.Q.d.find==='cat'&&dd<T.r)qFound(C);}
+    else if(dd<T.r&&(!QST.carry||QST.carry.k>=1))qDone();}
+  updCarry(dt);updKit(dt,hp);updBal(dt);updGuide(act,hp);updHint(dt,act);qHud(act);
+  if(QST.cardT&&t>QST.cardT){QST.cardT=0;QST.card.classList.add('hidden');}
+  // 冇加速想跑：提一提食咗西瓜先跑得快
+  const I=HIPPO.inp;if(act&&I.run&&!(BOOST.t>0)&&HIPPO.speed>1.2&&!MELON.on&&!HIPPO.lock){QST.runT+=dt;
+    if(QST.runT>2.6&&t>QST.runCd){QST.runT=0;QST.runCd=t+45;popText('🍉 食咗西瓜先跑得快！',_qv.set(hp.x,hp.y+2.4,hp.z),'gold big');if(!QST.said.run){QST.said.run=1;qSay('食咗西瓜，先可以跑得快㗎！');}}}
+  else QST.runT=Math.max(0,QST.runT-dt);}
+function updCarry(dt){const K=QST.carry;if(!K)return;const b=qBack(_qw);
+  if(K.k<1){K.k=Math.min(1,K.k+dt/(K.slow?1.1:.75));const e=K.k*K.k*(3-2*K.k);K.m.position.lerpVectors(K.a,b,e);if(!K.slow)K.m.position.y+=Math.sin(K.k*Math.PI)*1.2;K.m.rotation.y=HIPPO.yaw+(1-e)*4;
+    if(K.k>=1){play('pop',b,.6);emit('star',b,8,{spread:.3,vr:1.2});}}
+  else{K.m.position.copy(b);K.m.rotation.y=HIPPO.yaw;}
+  if(K.id==='balloon'){K.m.rotation.z=Math.sin(G.t*2.1)*.1;K.m.rotation.x=Math.sin(G.t*1.6)*.07-HIPPO.speed*.03;}
+  else if(K.id==='ramen'&&K.k>=1&&Math.random()<dt*3)emit('steam',_qv.set(b.x,b.y+.3,b.z),1,{spread:.08,vr:.15,v:{x:0,y:.7,z:0},c:[.97,.97,.97,.5]});}
+function updKit(dt,hp){const K=QST.kit;if(!K)return;const m=K.m;
+  if(K.st==='home'){m.rotation.y=Math.sin(G.t*.6)*.5;const C=QST.cur;
+    if(C&&C.Q.d.find==='cat'&&C.st==='find'){K.meow-=dt;if(K.meow<=0&&Math.hypot(hp.x-K.hx,hp.z-K.hz)<16){K.meow=3.2;play('nya',m.position,.55);popText('喵～',_qv.set(K.hx,1.1,K.hz),'pink');}}}
+  else if(K.st==='follow'){const f=hipFwd(_qa),tx=hp.x-f.x*1.75,tz=hp.z-f.z*1.75;const dx=tx-m.position.x,dz=tz-m.position.z,L=Math.hypot(dx,dz);
+    if(L>14){m.position.set(tx,0,tz);}else if(L>.12){const s=Math.min(L,Math.min(L*3.4,8.5)*dt);m.position.x+=dx/L*s;m.position.z+=dz/L*s;m.rotation.y=Math.atan2(dx,dz);K.hop+=dt*Math.min(L*4,13);}
+    m.position.y=Math.abs(Math.sin(K.hop))*.16*Math.min(1,L*1.5);}}
+function updBal(dt){const b=QST.bal;if(!b)return;const m=b.m;b.wob=Math.max(0,(b.wob||0)-dt*1.5);
+  if(b.st==='tree'){m.position.set(b.x,b.y+Math.sin(G.t*1.3)*.06,b.z);m.rotation.z=Math.sin(G.t*1.1)*.08+Math.sin(G.t*14)*.12*b.wob;m.rotation.x=Math.sin(G.t*.9)*.05;}
+  else if(b.st==='held'){const Q=QST.list.find(Q=>Q.d.find==='balloon');if(Q){const p=Q.ped;m.position.set(p.x+.3,.72*p.s,p.z);m.rotation.z=Math.sin(G.t*1.9)*.1;}}}
+// 指路：目的地大箭嘴＋河馬前面地下箭嘴
+function updGuide(act,hp){const C=QST.cur,B=QST.beacon,A=QST.gArr;if(!C||!act){B.visible=false;A.visible=false;return;}
+  const T=qTgt(C);if(QST.bIco!==T.ico){QST.bIco=T.ico;B.material.map=qBeaconTex(T.ico);B.material.needsUpdate=true;}
+  const cd=camera.position.distanceTo(_qv.set(T.x,T.by,T.z)),s=1.5*Math.max(1,cd/24);
+  B.position.set(T.x,T.by+.2+Math.abs(Math.sin(G.t*3.2))*.4*s/1.5,T.z);B.scale.set(s,s*1.5,1);B.visible=true;
+  qRoute(false);const dd=Math.hypot(T.x-hp.x,T.z-hp.z),R=QST.route;
+  if(dd<4.5||!R||!R.length||HIPPO.swim||HIPPO.lock){A.visible=false;return;}
+  let nx=R[0].x,nz=R[0].z;for(let i=Math.min(2,R.length-1);i>=0;i--){const p=R[i];if(i===0||losOK(hp,p)){nx=p.x;nz=p.z;break;}}
+  let dx=nx-hp.x,dz=nz-hp.z;const L=Math.hypot(dx,dz);if(L<.4){QST.rT=0;A.visible=false;return;}dx/=L;dz/=L;
+  const pu=.5+.5*Math.sin(G.t*5),o=2.3+pu*.3;A.position.set(hp.x+dx*o,hp.y+.06,hp.z+dz*o);A.rotation.y=Math.atan2(-dx,-dz);A.material.opacity=.75+.22*pu;A.visible=true;}
+// 示範點郁機關：一隻手指喺畫面上拖（或者撳）
+function qHintPick(hp){const zg=QST.zg;if(zg&&!zg.open&&Math.hypot(hp.x-zg.c().x,hp.z-zg.c().z)<7)return {id:'zg',M:zg,say:zg.say};
+  const C=QST.cur;if(!C)return null;const d=C.Q.d,key=C.key;
+  if(d.find==='cat'&&C.st==='find'){const A=QST.gA;if(!A.M.open&&Math.hypot(hp.x-A.gx,hp.z-A.gz)<10)return {id:key,M:A.M,say:d.blk};}
+  if(d.yard&&C.st==='go'&&!QST.yOpen){let bs=yardBlocked();const B=QST.yB;if(!bs.length)bs=MOVS.filter(M=>M.kind==='box');if(bs.length&&Math.hypot(hp.x-B.gx,hp.z-B.gz)<11){let best=bs[0],bd=1e9;for(const M of bs){const e=Math.hypot(hp.x-M.x,hp.z-M.z);if(e<bd){bd=e;best=M;}}return {id:key,M:best,say:d.blk};}}
+  if(d.find==='balloon'&&C.st==='find'){const b=QST.bal;if(Math.hypot(hp.x-b.x,hp.z-b.z)<10)return {id:key,tap:_qb.set(b.x,b.y+1.75,b.z),say:d.blk};}
+  return null;}
+function updHint(dt,act){const el=QST.hand;if(!el)return;let h=act&&!MELON.on&&!HIPPO.lock?qHintPick(hipPos()):null;
+  if(h&&(MOVG||(TCH.mode&&TCH.mode!=='wait')))h=null;
+  if(!h){if(QST.hint){QST.hint=null;el.classList.add('hidden');}return;}
+  if(!QST.hint||QST.hint.id!==h.id){QST.hint=h;QST.hintT=0;}
+  QST.hintT+=dt;const ht=QST.hintT-1.1;if(ht<0){el.classList.add('hidden');return;}
+  if(!QST.said[h.id]){QST.said[h.id]=1;qSay(h.say);}
+  let x,y,sc=1,op=1;const ph=(ht%1.9)/1.9;
+  if(h.tap){const s=toScreen(h.tap);x=s.x;y=s.y;sc=ph<.3?1:ph<.45?.82:1;op=ph>.9?(1-ph)/.1:1;}
+  else{h.M.hintP(_qa,_qw);const a=toScreen(_qa),b=toScreen(_qw);const k=ph<.18?0:ph<.72?sstep(0,1,(ph-.18)/.54):1;x=lerp(a.x,b.x,k);y=lerp(a.y,b.y,k);op=ph<.1?ph/.1:ph>.86?Math.max(0,(1-ph)/.14):1;sc=ph<.18?1.08-ph*.4:1;}
+  el.classList.remove('hidden');el.style.opacity=op.toFixed(2);el.style.transform=`translate(${(x-30).toFixed(1)}px,${(y-6).toFixed(1)}px) scale(${sc.toFixed(2)})`;}
+function qHud(act){const el=QST.hud;if(!el)return;const C=QST.cur,show=!!C&&act&&!MELON.on;el.classList.toggle('hidden',!show);if(!show)return;
+  const d=C.Q.d,key=d.id+C.st;if(QST.hudKey!==key){QST.hudKey=key;$('#qhIco').textContent=d.ico;$('#qhTxt').textContent=(C.st==='back'&&d.hud2)||d.hud;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+  const n=SAVE.qd||0;if(QST.star!==n){QST.star=n;$('#qhStar').textContent=n;}}
+
+/* ---------- 小地圖：橙色路線＋目的地；冇任務就畫「？」人 ---------- */
+function qPin(c,toS,q,r,em,lim,x,z,ico,col,always){toS(x,z,q);const du=q.u-r,dv=q.v-r,d=Math.hypot(du,dv),edge=d>lim;if(edge&&!always)return false;
+  if(edge){q.u=r+du/d*lim;q.v=r+dv/d*lim;}const R=em*(edge?.74:.92)*(1+.1*Math.sin(G.t*6));
+  if(edge){const a=Math.atan2(dv,du);c.fillStyle=col;c.beginPath();c.moveTo(q.u+Math.cos(a)*R*1.8,q.v+Math.sin(a)*R*1.8);c.lineTo(q.u+Math.cos(a+.62)*R,q.v+Math.sin(a+.62)*R);c.lineTo(q.u+Math.cos(a-.62)*R,q.v+Math.sin(a-.62)*R);c.closePath();c.fill();}
+  mmBadge(c,q.u,q.v,R,'#fff');c.lineWidth=Math.max(1.5,R*.17);c.strokeStyle=col;c.beginPath();c.arc(q.u,q.v,R,0,TAU);c.stroke();
+  c.font=Math.round(R*1.18)+'px '+MM_EMO;c.fillText(ico,q.u,q.v+R*.07);return true;}
+function questMM(c,toS,q,r,em,lim){if(!QST.ok)return;const C=QST.cur,hp=hipPos();
+  if(C){const R=QST.route;
+    if(R&&R.length){c.save();c.setLineDash([em*.34,em*.28]);c.lineCap='round';c.lineJoin='round';c.lineWidth=Math.max(2.5,em*.24);c.strokeStyle='rgba(255,138,31,.95)';
+      c.beginPath();toS(hp.x,hp.z,q);c.moveTo(q.u,q.v);for(const p of R){toS(p.x,p.z,q);c.lineTo(q.u,q.v);}c.stroke();c.restore();}
+    const T=qTgt(C);qPin(c,toS,q,r,em,lim,T.x,T.z,T.ico,'#ff8a1f',true);return;}
+  let best=null,bd=1e9;
+  for(const Q of QST.list){if(!qAvail(Q))continue;const p=Q.ped;if(!qPin(c,toS,q,r,em,lim,p.x,p.z,'❓','#ffb21e',false)){const d=Math.hypot(p.x-hp.x,p.z-hp.z);if(d<bd){bd=d;best=p;}}}
+  if(best)qPin(c,toS,q,r,em,lim,best.x,best.z,'❓','#ffb21e',true);}
+
 /* ======================= 小地圖（ver4）：左上角一個圓形地圖，跟住鏡頭方向轉（地圖上面＝畫面前面） ======================= */
 // 地圖底圖（路、草地、河、建築物）開機時用 MAPF 畫一次；之後每格只係轉、移、再加地標、西瓜、火車同河馬
 // 撳一下放大；放大咗撳地圖任何一點，河馬就自己行過去（navGo 嘅 A* 路，地圖上會畫埋條虛線）
@@ -10701,6 +11080,7 @@ function mmDraw(c,can,V,big){const D=mmFit(can);if(!D)return null;
     const du=o.du,dv=o.dv,R=em*(edge?.66:.86)*pul;
     if(edge){const a=Math.atan2(dv,du),ca=Math.cos(a),sa=Math.sin(a);c.fillStyle='#e0607f';c.beginPath();c.moveTo(q.u+ca*R*1.75,q.v+sa*R*1.75);c.lineTo(q.u+Math.cos(a+.62)*R*.98,q.v+Math.sin(a+.62)*R*.98);c.lineTo(q.u+Math.cos(a-.62)*R*.98,q.v+Math.sin(a-.62)*R*.98);c.closePath();c.fill();}
     mmBadge(c,q.u,q.v,R,edge?'#fff4f6':'#fff');c.font=Math.round(R*1.22)+'px '+MM_EMO;c.fillText('🍉',q.u,q.v+R*.07);}
+  questMM(c,toS,q,r,em,lim);   // ver13 任務：橙色路線＋目的地（quest.js）
   // 目的地旗
   if(P&&P.pts&&P.i<P.pts.length&&P.gx!==undefined){toS(P.gx,P.gz,q);if(Math.hypot(q.u-r,q.v-r)<r-em*.5){c.font=Math.round(em*1.05)+'px '+MM_EMO;c.fillText('🚩',q.u+em*.18,q.v-em*.42);}}
   // 河馬：粉紅圓點＋白邊，前面一個尖指住佢望緊嘅方向
@@ -10913,7 +11293,7 @@ async function boot(){const bar=$('#ldBar'),tx=$('#ldTx');const prog=k=>{bar.sty
     buildSignAtlases();buildGround();buildRiver();buildViaduct();prog(.5);await sleep(0);
     buildDistricts();prog(.6);await sleep(0);
     buildBackground();flushBuildings();prog(.66);await sleep(0);
-    placeItems();makeHippo();initGait();initReact();initTown();initFruit();initStalls();buildShopProps();world.step();initTouch();initPeds();initMelon();initUI();initMinimap();initApp();prog(.76);await sleep(0);
+    placeItems();makeHippo();initGait();initReact();initTown();initFruit();initStalls();buildShopProps();world.step();initTouch();initPeds();initMelon();initQuest();initUI();initMinimap();initApp();prog(.76);await sleep(0);
     initWear();cityOutfit();buildDress();prog(.86);await sleep(0);
     buildDine();prog(.9);await sleep(0);
     updCamera(1/60);updOcc();sunFollow(hipPos());renderer.shadowMap.needsUpdate=true;
@@ -10926,7 +11306,7 @@ function loop(){const now=performance.now();let dt=(now-FRM.last)/1000;FRM.last=
   const city=G.screen!=='play'||G.toy==='city';
   if(G.screen!=='load'&&!G.paused){G.t+=dt;
     if(city){if(G.screen==='play')navInput(dt);else{const I=HIPPO.inp;I.x=I.z=I.mag=0;I.run=false;}
-      stepPhysics(dt);updHippo(dt);updTown(dt);updReact(dt);updTrain(dt);updRide(dt);updZoo(dt);updShibuya(dt);updPeds(dt);updFruit(dt);updMelon(dt);updSushi(dt);updKonbini(dt,hipPos());updWires(dt);updInst(dt);updSources(dt);if(G.screen==='play')updTouch(dt);}
+      stepPhysics(dt);updHippo(dt);updTown(dt);updReact(dt);updTrain(dt);updRide(dt);updZoo(dt);updShibuya(dt);updPeds(dt);updFruit(dt);updMelon(dt);updQuest(dt);updSushi(dt);updKonbini(dt,hipPos());updWires(dt);updInst(dt);updSources(dt);if(G.screen==='play')updTouch(dt);}
     runLater(dt);if(!city)updToy(dt);}
   runTweens(dt);updFx(dt);for(const w of WMATS)w.uniforms.uT.value=G.t;
   if(city){updCamera(dt);updOcc();if(PEDS.ok)pedFlush();sunFollow(CAM.tgt);updLOD(camera.position,CAM.tgt);if(!IOS||FRM.n%2===0)renderer.shadowMap.needsUpdate=true;toneSet(true);renderer.render(scene,camera);if(G.screen==='play')updHud();}
@@ -10935,7 +11315,7 @@ function loop(){const now=performance.now();let dt=(now-FRM.last)/1000;FRM.last=
   FRM.fpsT+=dt;FRM.fpsN++;if(FRM.fpsT>=1){FRM.fps=FRM.fpsN/FRM.fpsT;FRM.fpsT=0;FRM.fpsN=0;if(DEBUG)document.title='河馬 '+FRM.fps.toFixed(0)+'fps '+renderer.info.render.calls+'dc';}}
 
 // 測試用（平時都掛住，唔影響玩）
-window.HIPPO_DBG={THREE,SUSHI,NUM,numTag,sushiWallTap,sushiGo,sushiEnter,sushiExit,numNew,numDrop,numEnsure,numLv,numRange,numPill,numLvUp,ZH,NUM_LV,
+window.HIPPO_DBG={THREE,QST,MOVS,QDEF,qStart,qDone,movOpen,questPed,questTree,qTgt,yardBlocked,SUSHI,NUM,numTag,sushiWallTap,sushiGo,sushiEnter,sushiExit,numNew,numDrop,numEnsure,numLv,numRange,numPill,numLvUp,ZH,NUM_LV,
   numFeed:n=>{const D=DINE;const o=D.items.find(o=>o.kind==='food'&&o.num===n&&(o.state==='belt'||o.state==='counter'));if(!o)return 'none';const s=toScreen(o.g.getWorldPosition(new THREE.Vector3()));
     dineGrab(o,s.x,s.y);const m=toScreen(D.P.mouth.getWorldPosition(new THREE.Vector3()));D.drag.sx=m.x;D.drag.sy=m.y;D.drag.near=true;dineDrop(m.x,m.y);return o.state;},
   APP,appUpdate,appRemote,appPanel,appInstall,appToast,MM,mmOpen,mmTap,SF,MSPOT,BOOST,hipBoost,melonWin,vendorAct,PEDS,SBY,PXC,RIDE,STA,rideStart,FRUIT,fruitShake,MELON,melonStart,melonAbort,QB,SAVE:()=>SAVE,G,INP,INST,HIPPO,ITEMS,SPOT,KP,CARS,VEH,HYD,TRAIN,TRK,KON,SIG,RIVER,renderer,scene,camera,CAM,FRM,TPL,NAV,NAVP,DRAG,TCH,PUSH,LEAD,FOOD,OUTFIT,WEAR,DRESS,DINE,TOYS,FOODS,PS,UI,
