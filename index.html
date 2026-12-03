@@ -2,8 +2,8 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="7">
-<meta name="game-size" content="000022029076">
+<meta name="game-version" content="8">
+<meta name="game-size" content="000022036558">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -228,7 +228,8 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 // ver5（2026-12-02）加第五款：綠巨人大冒險（橫向跳躍冒險，源碼喺 ../綠巨人大冒險，佢 ver2 識喺合輯入面玩）；封面五張卡
 // ver6（2026-12-03）城市大出走：河馬行快咗；一隻手指拖空地就推河馬行（隱形搖桿＋圓圈提示），快手掃一下、按住地下都會行（河馬大出走 ver11）
 // ver7（2026-12-03）綠巨人大冒險 ver3：撞到怪獸唔再答題（踩頭打飛、側面撞到扣心）；每關一半拉低大旗，答 5 題要啱 4 題先開閘
-const VERSION=7;
+// ver8（2026-12-03）迴轉壽司：壽司上面嘅數字牌大一倍；題目泡泡同個數大咗；每條新題目中間先彈出大字卡「揾兩碟壽司，加埋係 7」（河馬大出走 ver12）
+const VERSION=8;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const URLP=new URLSearchParams(location.search);
@@ -3077,8 +3078,8 @@ setTimeout(coverSay,HUB?200:900);
 <head>
 <meta charset="utf-8">
 <script>window.HUB=(function(){try{var c=window.parent!==window&&parent.HUBCFG;return c?JSON.parse(JSON.stringify(c)):null;}catch(e){return null;}})();if(window.HUB){var d=document.documentElement;d.classList.add("hub");d.style.setProperty("--ldt",JSON.stringify(window.HUB.title||""));}~1script>
-<meta name="game-version" content="11">
-<meta name="game-size" content="000013860220">
+<meta name="game-version" content="12">
+<meta name="game-size" content="000013867498">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3299,12 +3300,29 @@ html.hub .ld{font-size:0}html.hub .ld::before{content:var(--ldt,'');font-size:34
 @keyframes nuOut{to{transform:scale(.6);opacity:0}}
 #numTop.pop{animation:ntpop .55s cubic-bezier(.2,1.6,.4,1)}
 @keyframes ntpop{0%{transform:translateX(-50%) scale(.75)}100%{transform:translateX(-50%) scale(1)}}
-.numFly{position:fixed;z-index:22;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #fff;box-sizing:border-box;box-shadow:0 3px 10px rgba(0,0,0,.3);
-  color:#fff;font:900 24px/40px "Avenir Next","Helvetica Neue",Arial,sans-serif;text-align:center;pointer-events:none;
+/* ver12：飛去泡泡嗰粒數字跟數字牌一樣大咗（46→70） */
+.numFly{position:fixed;z-index:22;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:4px solid #fff;box-sizing:border-box;box-shadow:0 3px 10px rgba(0,0,0,.3);
+  color:#fff;font:900 38px/62px "Avenir Next","Helvetica Neue",Arial,sans-serif;text-align:center;pointer-events:none;
   transition:transform .48s cubic-bezier(.3,.75,.35,1),opacity .14s ease-in .4s}
-.numFly.star{background:none;border:0;box-shadow:none;font-size:36px;line-height:46px}
+.numFly.star{background:none;border:0;box-shadow:none;font-size:48px;line-height:70px}
+/* ver12 新題目大字卡：中間彈出「揾兩碟壽司，加埋係 7」（唔擋手指）；.fly＝白卡淡走、個數飛入題目泡泡個大圓（--fx/--fy/--fk 由 sushi.js 計） */
+#numAsk{position:fixed;inset:0;z-index:22;display:flex;align-items:center;justify-content:center;pointer-events:none;padding-bottom:16vh;box-sizing:border-box}   /* 企高啲：遮河馬塊面，唔遮輸送帶 */
+#numAsk .na{display:flex;flex-direction:column;align-items:center;gap:14px;padding:22px 40px 26px;border-radius:36px;background:#fffdf8;
+  box-shadow:0 0 0 8px #1f2f5c,0 18px 44px rgba(40,30,20,.35);transition:background .2s,box-shadow .2s}
+#numAsk .na span{font:900 32px/1.1 "Hiragino Sans","PingFang HK",sans-serif;color:#1f2f5c;letter-spacing:.08em;margin-right:-.08em;transition:opacity .15s}
+#numAsk .na b{display:flex;align-items:center;justify-content:center;width:156px;height:156px;border-radius:50%;background:#1f2f5c;color:#fff;
+  font:900 112px/1 "Avenir Next","Helvetica Neue",Arial,sans-serif;padding-top:6px;box-sizing:border-box;box-shadow:0 0 0 6px #fff,0 0 0 14px #ffbe00;
+  transition:transform .42s cubic-bezier(.55,0,.35,1)}
+#numAsk .na b.two{font-size:92px}
+#numAsk.in .na{animation:naIn .5s cubic-bezier(.2,1.5,.4,1) both}
+#numAsk.fly .na{background:transparent;box-shadow:none}
+#numAsk.fly .na span{opacity:0}
+#numAsk.fly .na b{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,.5))}
+@keyframes naIn{0%{transform:scale(.35);opacity:0}100%{transform:none;opacity:1}}
 @media (max-height:520px),(max-width:560px){#numTop{top:calc(10px + var(--safe-t));font-size:18px;gap:8px}#numTop .nm{font-size:14px;padding:7px 10px 6px}
-  #numUp .nu{padding:16px 32px 15px;gap:7px}#numUp .nu b{font-size:46px}#numUp .nu span{font-size:21px}}
+  #numUp .nu{padding:16px 32px 15px;gap:7px}#numUp .nu b{font-size:46px}#numUp .nu span{font-size:21px}
+  .numFly{width:54px;height:54px;margin:-27px 0 0 -27px;border-width:3px;font-size:29px;line-height:48px}.numFly.star{font-size:38px;line-height:54px}
+  #numAsk .na{padding:14px 26px 17px;gap:9px}#numAsk .na span{font-size:22px}#numAsk .na b{width:104px;height:104px;font-size:74px;padding-top:4px}#numAsk .na b.two{font-size:62px}}
 
 
 /* ver6 暖色暗角：疊喺 3D 畫面上面（喺所有按鈕下面），唔阻手 */
@@ -3621,6 +3639,8 @@ html.hub .ld{font-size:0}html.hub .ld::before{content:var(--ldt,'');font-size:34
 <canvas id="numCv" class="hidden" data-snap aria-hidden="true">~1canvas>
 <div id="numTop" class="hidden" aria-label="關卡同分數"><span class="nm" id="numLv">第一關~1span><span class="ns">⭐<b id="numPts">0~1b><small>/10~1small>~1span>~1div>
 <div id="numUp" class="hidden" aria-live="polite"><div class="nu"><b>過關！~1b><span id="numUpLv">第二關~1span>~1div>~1div>
+~2 ver12 新題目大字卡：中間彈出「揾兩碟壽司，加埋係 7」，之後個數飛入題目泡泡 -->
+<div id="numAsk" class="hidden" aria-live="polite"><div class="na"><span>揾兩碟壽司，加埋係~1span><b id="numAskN">5~1b>~1div>~1div>
 
 ~2 ver4 小地圖：左上角；撳一下放大，放大咗撳邊度河馬就行去邊度 -->
 <div id="mmap" class="hidden" role="button" aria-label="地圖"><canvas id="mmCv">~1canvas>~1div>
@@ -3749,7 +3769,8 @@ function say(text,lang='zh-HK',{rate=.95,pitch=1.1,force=false}={}){if(!SAY_ON)r
 // ver9（2026-11-30）放喺河馬星球合輯入面，就用合輯封面嗰個語音：iPad 撳封面張卡嗰下已經叫醒咗，一入迴轉壽司即刻讀題；封面讀遊戲名唔會俾遊戲剪走
 // ver10（2026-11-30）數字壽司分關：每十題過一關（大字「過關！」、彩紙、旁白），每關數字大啲（2～5 → … → 16～20），最大二十；題目大過十用兩組十格
 // ver11（2026-12-03）家長話河馬行得太慢、小朋友推螢幕成日推唔郁：拖空地改做推河馬行（隱形搖桿＋圓圈提示，推遠啲就跑），快手掃一下向嗰邊行一段，按住地下即刻起步；行快四成、跑快兩成；兩隻手指先至移動鏡頭
-const VERSION=11;
+// ver12（2026-12-03）家長話壽司遊戲啲數字太細、題目唔夠明顯：壽司上面個數字牌大一倍（撳中個牌都拎到碟壽司）；題目泡泡同入面個數大咗，等答案嗰陣有圈金光；每條新題目中間先彈出大字卡「揾兩碟壽司，加埋係 7」，之後個數飛入泡泡
+const VERSION=12;
 const SKEY='hippoTokyo.v1';
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const TOUCH=IOS||('ontouchstart' in window);
@@ -9991,6 +10012,8 @@ function buildTrain(){const S=DINE.scene;const g=new THREE.Group();const white=w
 /* ---------- 揀嘢 ---------- */
 const DRC=new THREE.Raycaster();
 function dinePick(sx,sy){const [o0,d0]=scrRay(sx,sy);const o=o0.clone(),d=d0.clone();DRC.set(o,d);let best=null;
+  // ver12：數字牌大咗，細路多數撳正個數字 → 撳中數字牌＝撳中嗰碟（sushi.js numTagHit）
+  {const h=numTagHit(sx,sy);if(h)return {pick:h.o,t:h.t,p:h.p,o,d};}
   for(const h of DRC.intersectObjects(DINE.picks,true)){let ob=h.object,vis=true;while(ob&&!ob.userData.pick){if(ob.visible===false)vis=false;ob=ob.parent;}if(ob&&vis&&ob.visible!==false){best={pick:ob.userData.pick,t:h.distance,p:h.point.clone()};break;}}
   const th=rayPuppet(DINE.P,o,d);if(th!==null&&(!best||th<best.t-.05))best={pick:{kind:'hippo'},t:th,p:o.clone().addScaledVector(d,th)};
   // 細粒嘢（扭蛋、公仔、杯）：手指差少少都當撳中
@@ -10156,6 +10179,7 @@ function dineTap(h){const D=DINE,P=D.P,k=h.pick.kind;
 function dineCam(){const a=VIEW.asp;
   // 闊度至少見到枱面兩邊（±2.05 米：杯、碟、平板）；高度剛好由河馬頭頂到特急軌
   let tv=Math.max(.313,2.05/(4.1*a)),k=1;const tmax=Math.tan(29*Math.PI/180);if(tv>tmax){k=tv/tmax;tv=tmax;}
+  DINE.k=k;   // ver12：鏡頭退後幾多（直度螢幕 >1）；數字牌跟住大啲（sushi.js numTagW）
   camera.fov=2*Math.atan(tv)*180/Math.PI;camera.updateProjectionMatrix();const sw=Math.sin(G.t*.23)*.05;
   camera.position.set(sw+SHK.o.x,.95+1.45*k+SHK.o.y,.25+4.1*k+SHK.o.z);camera.lookAt(0,.95+(k-1)*.18,.25);camera.updateMatrixWorld();
   const d=Math.hypot(camera.position.y-DN.beltY,camera.position.z-DN.beltZ);DINE.W=clamp(d*tv*a+.6,2.2,DN.hx-.3);}
@@ -10378,8 +10402,12 @@ function sushiHud(on){const b=$('#homeBtn');if(!b)return;const u=b.querySelector
 // 餵第一碟：要細過題目個數；餵第二碟：兩碟加埋要啱啱好；啱晒＝一分（SAVE.sushiPts，下次再嚟繼續儲）
 // ver10：每十題（十分）過一關，每關題目個數大啲，最大二十（NUM_LV）；過關有大字「過關！」、彩紙、旁白；上面個牌寫「第幾關 ⭐幾/10」
 // 輸送帶上面一定搵到答案：開新題會將啲碟翻過新數字，餵咗第一碟之後會多出啲「啱數」嘅碟；撳平板叫新幹線＝送嚟一碟啱數嘅特別甜品
+// ver12（家長話數字太細、題目唔夠明顯）：
+//   壽司上面個數字牌大咗一倍（撳中個牌都當撳中嗰碟）；題目泡泡大咗、個數大咗，等緊答案嗰陣個數有圈金光一閃一閃；
+//   每條新題目，畫面中間先彈出大字卡「揾兩碟壽司，加埋係 7」，一秒幾之後個數飛入題目泡泡
 const NUM={on:false,gen:0,T:0,a:0,b:0,st:'off',prev:0,since:0,last:0,chk:0,pop:1,fa:1,fb:1,bad:null,win:0,
-  cv:null,x:null,top:null,ptsEl:null,lvEl:null,up:null,upLv:null,upT:0,s:0,bw:0,bh:0,M:0,dpr:1,L:-1,Tp:-1,mx:0,my:0,mat:[],fh:{},dirty:true};
+  cv:null,x:null,top:null,ptsEl:null,lvEl:null,up:null,upLv:null,upT:0,s:0,bw:0,bh:0,M:0,dpr:1,L:-1,Tp:-1,mx:0,my:0,mat:[],fh:{},dirty:true,
+  ask:null,askN:null,askT:0,hold:false,tw:0};
 // 每個數一隻色；十以上用個位數嗰隻色嘅深色版，二十係深藍
 const NCOL=['#8a8a8a','#e63946','#f77f00','#e0a100','#2a9d3f','#0096b8','#3a5bd9','#8e44ad','#e8559a','#8d5a35',
   '#5b6b8c','#b5172a','#c45f00','#a87900','#1d7a31','#00728c','#2a44b0','#6c2f8a','#b83a78','#6b4226','#1f2f5c'];
@@ -10392,21 +10420,35 @@ const numLv=()=>Math.floor((SAVE.sushiPts||0)/NUM_PER)+1;
 const numRange=lv=>NUM_LV[Math.min(lv,NUM_LV.length)-1];
 
 /* ---------- 數字牌（插喺壽司上面嘅牙籤旗；永遠向住鏡頭） ---------- */
-function numMat(n){if(NUM.mat[n])return NUM.mat[n];const W=128,H=176,[c,x]=cv(W,H);
-  x.fillStyle='#d8b98a';x.fillRect(W/2-4,100,8,H-100);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(W/2+1,100,3,H-100);
-  x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=8;x.shadowOffsetY=3;x.fillStyle='#fff';x.beginPath();x.arc(W/2,62,58,0,TAU);x.fill();x.shadowColor='transparent';
-  x.fillStyle=NCOL[n];x.beginPath();x.arc(W/2,62,50,0,TAU);x.fill();
-  x.font=`900 ${n>=10?56:74}px ${NUMF}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=8;x.lineJoin='round';x.strokeStyle='rgba(0,0,0,.25)';x.strokeText(String(n),W/2,66);x.fillStyle='#fff';x.fillText(String(n),W/2,66);
+// ver12：大咗一倍（以前圓牌闊 0.14 米，而家 0.27 米），支牙籤短返啲；數字差唔多塞滿個圓
+//   畫布 W×H；圓心離頂 cy、半徑 R（白邊），入面色圓細 13；w＝牌喺世界嘅闊度（米），高按比例
+const TAG={W:256,H:320,cy:124,R:110,w:.31};
+// 直度螢幕個鏡頭企後啲（dine.js 嘅 DINE.k），個牌再大少少，睇落差唔多大
+const numTagW=()=>TAG.w*clamp(DINE.k||1,1,1.35);
+function numMat(n){if(NUM.mat[n])return NUM.mat[n];const {W,H,cy,R}=TAG,[c,x]=cv(W,H);
+  x.fillStyle='#d8b98a';x.fillRect(W/2-7,cy+60,14,H-cy-60);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(W/2+2,cy+60,5,H-cy-60);
+  x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=14;x.shadowOffsetY=5;x.fillStyle='#fff';x.beginPath();x.arc(W/2,cy,R,0,TAU);x.fill();x.shadowColor='transparent';
+  x.fillStyle=NCOL[n];x.beginPath();x.arc(W/2,cy,R-13,0,TAU);x.fill();
+  x.font=`900 ${n>=10?120:156}px ${NUMF}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.lineJoin='round';x.strokeStyle='rgba(0,0,0,.28)';x.strokeText(String(n),W/2,cy+8);x.fillStyle='#fff';x.fillText(String(n),W/2,cy+8);
   return NUM.mat[n]=new THREE.SpriteMaterial({map:T(c),transparent:true,depthWrite:false});}
 // 每款嘢食幾高（數字牌插喺頂）
 function numTop(o){const k=o.food;if(NUM.fh[k]!==undefined)return NUM.fh[k];o.g.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o.fm);
   return NUM.fh[k]=clamp(b.max.y-o.g.position.y,.06,.5);}
-function numTag(o,n,flip){if(!o||o.kind!=='food')return;o.num=n;const m=numMat(n);let s=o.tag;
-  if(!s){s=new THREE.Sprite(m);s.center.set(.5,0);s.raycast=()=>{};s.renderOrder=3;s.position.set(.04,numTop(o)-.035,.02);s.scale.set(.15,.206,1);o.g.add(s);o.tag=s;
-    if(flip){tween(260,k=>{s.scale.set(.15*easeOB(k),.206*easeOB(k),1);});}return;}
+function numTag(o,n,flip){if(!o||o.kind!=='food')return;o.num=n;const m=numMat(n);let s=o.tag;const w=numTagW(),h=w*TAG.H/TAG.W;
+  if(!s){s=new THREE.Sprite(m);s.center.set(.5,0);s.raycast=()=>{};s.renderOrder=3;s.position.set(.04,numTop(o)-.035,.02);s.scale.set(w,h,1);o.g.add(s);o.tag=s;
+    if(flip){tween(260,k=>{s.scale.set(w*easeOB(k),h*easeOB(k),1);});}return;}
   if(!flip){s.material=m;return;}
-  let sw=false;tween(300,k=>{if(!sw&&k>=.5){sw=true;s.material=m;}s.scale.x=.15*Math.max(.04,Math.abs(Math.cos(k*Math.PI)));}).then(()=>{s.scale.x=.15;s.material=m;});}
+  let sw=false;tween(300,k=>{if(!sw&&k>=.5){sw=true;s.material=m;}s.scale.x=w*Math.max(.04,Math.abs(Math.cos(k*Math.PI)));}).then(()=>{s.scale.set(w,h,1);s.material=m;});}
 function numUntag(o){if(o&&o.tag){if(o.tag.parent)o.tag.parent.remove(o.tag);o.tag=null;}if(o)delete o.num;}
+// 數字牌個圓心（世界座標，寫入 out）；冇牌就 null
+function numTagC(o,out){const s=o&&o.tag;if(!s)return null;s.getWorldPosition(out);s.getWorldScale(_su3);out.y+=_su3.y*(TAG.H-TAG.cy)/TAG.H;return out;}
+// ver12：撳中數字牌（圓牌範圍再闊少少）就當撳中嗰碟——細路多數撳正個數字；兩個牌重疊就揀近鏡頭嗰個
+function numTagHit(sx,sy){if(!NUM.on)return null;let best=null;
+  for(const o of DINE.items){if(!o.tag||!o.num||!canDrag(o))continue;
+    const p=numTagC(o,_su1),c=toScreen(p);if(!c.on)continue;
+    const e=toScreen(_su2.copy(p).setY(p.y+_su3.x*TAG.R/TAG.W)),R=Math.hypot(e.x-c.x,e.y-c.y)*1.12+4;
+    if(Math.hypot(sx-c.x,sy-c.y)>R)continue;const t=camera.position.distanceTo(p);if(!best||t<best.t)best={o,t,p:p.clone()};}
+  return best;}
 
 /* ---------- 出題 ---------- */
 function numStart(){const N=NUM;numDom();N.on=true;N.gen++;N.prev=0;N.bad=null;N.win=0;N.L=-1;N.dirty=true;
@@ -10414,9 +10456,22 @@ function numStart(){const N=NUM;numDom();N.on=true;N.gen++;N.prev=0;N.bad=null;N
   N.T=0;numNew('start');}
 function numStop(){const N=NUM;if(!N.on)return;N.on=false;N.gen++;N.st='off';
   for(const o of DINE.items)if(o.kind==='food')numUntag(o);
-  if(N.up){clearTimeout(N.upT);N.up.classList.add('hidden');}
+  if(N.up){clearTimeout(N.upT);N.up.classList.add('hidden');}numAskEnd();
   if(N.top)N.top.classList.add('hidden');if(N.cv)N.cv.classList.add('hidden');QB.stopSpeech();}
-function numDom(){const N=NUM;if(N.cv)return;N.cv=$('#numCv');N.x=N.cv.getContext('2d');N.top=$('#numTop');N.ptsEl=$('#numPts');N.lvEl=$('#numLv');N.up=$('#numUp');N.upLv=$('#numUpLv');}
+function numDom(){const N=NUM;if(N.cv)return;N.cv=$('#numCv');N.x=N.cv.getContext('2d');N.top=$('#numTop');N.ptsEl=$('#numPts');N.lvEl=$('#numLv');N.up=$('#numUp');N.upLv=$('#numUpLv');
+  N.ask=$('#numAsk');N.askN=$('#numAskN');}
+// ver12 新題目大字卡：中間彈出「揾兩碟壽司，加埋係 7」；long（啱啱入舖／過關，旁白長啲）就企耐啲
+//   之後個數飛入題目泡泡個大圓（N.hold：未飛到之前泡泡嗰個圓係虛線空位）；唔會擋手指，細路照樣可以拎壽司
+function numAsk(tg,long){const N=NUM,el=N.ask;if(!el)return;clearTimeout(N.askT);
+  if(N.up&&!N.up.classList.contains('hidden')){clearTimeout(N.upT);N.up.classList.add('hidden');}   // 「過關！」卡仲喺度就收埋先，唔好兩張疊埋
+  N.askN.textContent=tg;N.askN.classList.toggle('two',tg>=10);N.hold=true;N.pop=0;N.dirty=true;
+  el.classList.remove('hidden','in','fly');for(const k of ['--fx','--fy','--fk'])el.style.removeProperty(k);void el.offsetWidth;el.classList.add('in');
+  const g=N.gen;N.askT=setTimeout(()=>{if(!N.on||N.gen!==g||N.T!==tg){numAskEnd();return;}
+    const b=N.askN.getBoundingClientRect(),c=numSlotXY('t'),k=2*NB.tR*N.s/Math.max(1,b.width);
+    el.style.setProperty('--fx',(c.x-b.left-b.width/2).toFixed(1)+'px');el.style.setProperty('--fy',(c.y-b.top-b.height/2).toFixed(1)+'px');el.style.setProperty('--fk',k.toFixed(3));
+    el.classList.add('fly');N.askT=setTimeout(numAskEnd,430);},long?2000:1300);}
+function numAskEnd(){const N=NUM;clearTimeout(N.askT);if(N.ask){N.ask.classList.add('hidden');N.ask.classList.remove('in','fly');}
+  if(N.hold){N.hold=false;N.pop=0;N.dirty=true;}}
 // 上面個牌：第幾關、呢關答啱咗幾多題（夠十題過關）
 function numPill(){const N=NUM;if(N.lvEl)N.lvEl.textContent=`第${ZH(numLv())}關`;N.ptsEl.textContent=(SAVE.sushiPts||0)%NUM_PER;}
 // 新題目：個數由而家嗰關話事（NUM_LV）
@@ -10424,7 +10479,7 @@ function numPill(){const N=NUM;if(N.lvEl)N.lvEl.textContent=`第${ZH(numLv())}�
 function numNew(intro){const N=NUM,lv=numLv(),[lo,hi]=numRange(lv);let tg;do tg=randi(lo,hi);while(tg===N.prev&&hi>lo);
   N.prev=tg;N.T=tg;N.a=0;N.b=0;N.st='ask';N.since=0;N.bad=null;N.win=0;N.pop=0;N.fa=1;N.fb=1;N.chk=2.5;N.dirty=true;
   for(const o of DINE.items)if(o.kind==='food'&&o.state!=='eat'&&o.state!=='drag')numTag(o,numNext(),!!o.tag);
-  numEnsure();
+  numEnsure();numAsk(tg,!!intro);
   const ask=`揾兩碟壽司，加埋係${ZH(tg)}`,txt=intro==='start'?`第${ZH(lv)}關！${ask}`:intro==='level'?ask:ZH(tg),g=N.gen;QB.stopSpeech();play('ding',null,.6);
   later(.45,()=>{if(N.on&&N.gen===g&&N.T===tg&&N.st==='ask')QB.say(txt);});}
 // 下一碟嘅數字：多數有用；揀咗第一碟之後，每三碟最少有一碟係「啱數」；間中有碟大過題目（考吓「太大喇」），最大二十
@@ -10452,12 +10507,13 @@ function numDrop(o,dr,sx,sy){const D=DINE,N=NUM;if(!o.num)return false;
   const n=o.num,tg=N.T;
   if(!N.a){if(n<tg)numTake(o,'a');else numBad(o,dr,'big');return true;}
   if(N.a+n===tg)numTake(o,'b');else numBad(o,dr,'sum');return true;}
-function numTake(o,slot){const N=NUM,n=o.num;
-  const w=o.g.getWorldPosition(_su1);w.y+=.22;const a=toScreen(w),sp=numSlotXY(slot);numFly(n,a.x,a.y,sp.x,sp.y);numUntag(o);
+function numTake(o,slot){const N=NUM,n=o.num;numAskEnd();
+  // 個數由數字牌個圓心飛去泡泡（冇牌就由碟上面少少）
+  const w=numTagC(o,_su1)||o.g.getWorldPosition(_su1).setY(_su1.y+.22);const a=toScreen(w),sp=numSlotXY(slot);numFly(n,a.x,a.y,sp.x,sp.y);numUntag(o);
   if(slot==='a'){N.a=n;N.fa=-.42;N.since=2;play('pop',null,.7);later(.6,numEnsure);}
   else{N.b=n;N.fb=-.42;N.st='done';const g=N.gen;o.onEat=()=>numWin(g);play('pop',null,.7);}
   N.bad=null;N.dirty=true;dineFeed(o);}
-function numBad(o,dr,kind){const N=NUM,P=DINE.P,n=o.num;N.bad={kind,n,t:2.0};N.dirty=true;
+function numBad(o,dr,kind){const N=NUM,P=DINE.P,n=o.num;numAskEnd();N.bad={kind,n,t:2.0};N.dirty=true;
   if(!pupBusy(P,.5))pupOne(P,'shake');play('huff',null,.8);later(.12,()=>play('wrong',null,.45));
   QB.stopSpeech();QB.say(kind==='sum'?`${ZH(N.a)}加${ZH(n)}係${ZH(N.a+n)}`:n===N.T?'要兩碟加埋㗎':`${ZH(n)}太大喇`);
   backHome(o,dr);}
@@ -10488,22 +10544,28 @@ function numFly(n,fx,fy,tx,ty,cls,html){const d=document.createElement('div');d.
   setTimeout(()=>d.remove(),760);}
 
 /* ---------- 題目泡泡（2D 畫布，跟住河馬頭隔籬嗰點；條尾指住河馬個口） ---------- */
-// 板入面嘅位置（泡泡本地座標，未乘 s）
-const NB={w:226,h:236,tY:50,tR:36,sY:142,sDX:56,sR:29,dY:188,dC:19,dR:7.5};
+// 板入面嘅位置（泡泡本地座標，未乘 s）；ver12：題目個圓大咗（半徑 36→46），兩格、圓點都大少少
+const NB={w:240,h:266,tY:66,tR:46,sY:162,sDX:62,sR:32,dY:218,dC:21,dR:8.5};
 function numSlotXY(slot){const N=NUM,s=N.s||1,x=slot==='t'?NB.w/2:slot==='a'?NB.w/2-NB.sDX:NB.w/2+NB.sDX,y=slot==='t'?NB.tY:NB.sY;return {x:N.L+x*s,y:N.Tp+y*s};}
 function numUpdate(dt){const N=NUM;if(!N.on)return;
   N.chk-=dt;if(N.chk<=0){N.chk=2.5;numEnsure();}
-  if(N.pop<1){N.pop=Math.min(1,N.pop+dt/.45);N.dirty=true;}
+  if(N.pop<1&&!N.hold){N.pop=Math.min(1,N.pop+dt/.45);N.dirty=true;}
   if(N.fa<1){N.fa=Math.min(1,N.fa+dt/.32);N.dirty=true;}
   if(N.fb<1){N.fb=Math.min(1,N.fb+dt/.32);N.dirty=true;}
   if(N.bad){N.bad.t-=dt;N.dirty=true;if(N.bad.t<=0)N.bad=null;}
   if(N.st==='win'){N.win+=dt;N.dirty=true;}
+  if(N.st==='ask'&&!N.hold)N.dirty=true;          // 等緊答案：題目個圓嘅金光一閃一閃（每幀重畫）
+  // 轉咗直度／打橫：數字牌跟住改大細
+  const tw=numTagW();if(Math.abs(tw-N.tw)>1e-4){N.tw=tw;const h=tw*TAG.H/TAG.W;for(const o of DINE.items)if(o.tag)o.tag.scale.set(tw,h,1);}
   numPlace();if(N.dirty)numDraw();}
-function numPlace(){const N=NUM,P=DINE.P,s=clamp(Math.min(VIEW.w,VIEW.h)/680,.6,1.3);
+// ver12：泡泡大咗（以前 min(闊,高)/680，最大 1.3 倍；而家 /600，最大 1.5 倍）
+function numPlace(){const N=NUM,P=DINE.P,s=clamp(Math.min(VIEW.w,VIEW.h)/600,.65,1.5);
   if(s!==N.s){N.s=s;N.bw=Math.round(NB.w*s);N.bh=Math.round(NB.h*s);N.M=Math.round(46*s);N.dpr=Math.min(2,devicePixelRatio||1);
     const W=N.bw+2*N.M,H=N.bh+2*N.M;N.cv.width=Math.round(W*N.dpr);N.cv.height=Math.round(H*N.dpr);N.cv.style.width=W+'px';N.cv.style.height=H+'px';N.L=-1;N.dirty=true;}
   const a=toScreen(_su1.set(-1.12,1.5,-1.0));
-  const L=Math.round(clamp(a.x-N.bw-8*s,12,VIEW.w-N.bw-12)),Tp=Math.round(clamp(a.y-N.bh*.55,76,Math.max(76,VIEW.h-N.bh-12)));
+  // 直度螢幕：泡泡大咗會遮住河馬半邊面 → 推上去頂（上面得幅牆，好多位）
+  const port=VIEW.h>VIEW.w*1.05;
+  const L=Math.round(clamp(a.x-N.bw-8*s,12,VIEW.w-N.bw-12)),Tp=Math.round(clamp(port?76:a.y-N.bh*.55,76,Math.max(76,VIEW.h-N.bh-12)));
   if(L!==N.L||Tp!==N.Tp){N.L=L;N.Tp=Tp;N.cv.style.transform=`translate(${L-N.M}px,${Tp-N.M}px)`;}
   const m=toScreen(P.mouth.getWorldPosition(_su2)),mx=m.x-L,my=m.y-Tp;if(Math.abs(mx-N.mx)>2||Math.abs(my-N.my)>2){N.mx=mx;N.my=my;N.dirty=true;}}
 function numDraw(){const N=NUM,x=N.x,s=N.s,bw=N.bw,bh=N.bh,M=N.M;N.dirty=false;
@@ -10520,27 +10582,30 @@ function numDraw(){const N=NUM,x=N.x,s=N.s,bw=N.bw,bh=N.bh,M=N.M;N.dirty=false;
   const tc={x:cx,y:NB.tY*s},sa={x:cx-NB.sDX*s,y:NB.sY*s},sb={x:cx+NB.sDX*s,y:NB.sY*s};
   // 連線（大數 → 兩個細數）
   x.strokeStyle='#d5dae6';x.lineWidth=4*s;x.lineCap='round';for(const p of [sa,sb]){x.beginPath();x.moveTo(tc.x+(p.x-tc.x)*.42,tc.y+NB.tR*s*.9);x.lineTo(p.x+(tc.x-p.x)*.12,p.y-NB.sR*s*.95);x.stroke();}
-  x.fillStyle=GRY;x.font=`900 ${30*s}px ${NUMF}`;x.textAlign='center';x.textBaseline='middle';x.fillText('+',cx,sa.y+1*s);
-  // 題目大圓
-  {const k=easeOB(N.pop),r=NB.tR*s*Math.max(.05,k),win=N.st==='win';
-    if(win){const g=.5+.5*Math.sin(N.win*7);x.fillStyle=`rgba(42,157,63,${.18+.14*g})`;x.beginPath();x.arc(tc.x,tc.y,r+9*s,0,TAU);x.fill();}
-    x.fillStyle=win?GRN:IND;x.beginPath();x.arc(tc.x+(bad&&bad.kind==='big'?sh*.6:0),tc.y,r,0,TAU);x.fill();x.lineWidth=3.5*s;x.strokeStyle='#fff';x.stroke();
-    x.fillStyle='#fff';x.font=`900 ${(N.T>=10?40:44)*s*k}px ${NUMF}`;x.fillText(String(N.T),tc.x+(bad&&bad.kind==='big'?sh*.6:0),tc.y+2*s);
-    if(win){const bx=tc.x+r*.78,by=tc.y-r*.72;x.fillStyle='#fff';x.beginPath();x.arc(bx,by,13*s,0,TAU);x.fill();x.strokeStyle=GRN;x.lineWidth=4*s;x.beginPath();x.moveTo(bx-6*s,by);x.lineTo(bx-1.5*s,by+5*s);x.lineTo(bx+7*s,by-5*s);x.stroke();}}
+  x.fillStyle=GRY;x.font=`900 ${36*s}px ${NUMF}`;x.textAlign='center';x.textBaseline='middle';x.fillText('+',cx,sa.y+1*s);
+  // 題目大圓（ver12：個數大咗；大字卡個數未飛到之前係虛線空位；等緊答案有圈金光一閃一閃）
+  {const R0=NB.tR*s,win=N.st==='win',ox=bad&&bad.kind==='big'?sh*.6:0;
+    if(N.hold){x.fillStyle='rgba(31,47,92,.05)';x.beginPath();x.arc(tc.x,tc.y,R0,0,TAU);x.fill();x.setLineDash([7*s,6*s]);x.lineWidth=4*s;x.strokeStyle=GRY;x.stroke();x.setLineDash([]);}
+    else{const k=Math.max(.05,easeOB(N.pop)),r=R0*k;
+      if(win){const g=.5+.5*Math.sin(N.win*7);x.fillStyle=`rgba(42,157,63,${.18+.14*g})`;x.beginPath();x.arc(tc.x,tc.y,r+9*s,0,TAU);x.fill();}
+      else if(N.st==='ask'){const g=.5+.5*Math.sin(G.t*4.2);x.fillStyle=`rgba(255,190,0,${(.36+.3*g)*Math.min(1,k)})`;x.beginPath();x.arc(tc.x+ox,tc.y,r+(5+6*g)*s,0,TAU);x.fill();}
+      x.fillStyle=win?GRN:IND;x.beginPath();x.arc(tc.x+ox,tc.y,r,0,TAU);x.fill();x.lineWidth=4*s;x.strokeStyle='#fff';x.stroke();
+      x.fillStyle='#fff';x.font=`900 ${(N.T>=10?54:66)*s*k}px ${NUMF}`;x.fillText(String(N.T),tc.x+ox,tc.y+3*s);
+      if(win){const bx=tc.x+r*.78,by=tc.y-r*.72;x.fillStyle='#fff';x.beginPath();x.arc(bx,by,15*s,0,TAU);x.fill();x.strokeStyle=GRN;x.lineWidth=4.5*s;x.beginPath();x.moveTo(bx-7*s,by);x.lineTo(bx-1.5*s,by+6*s);x.lineTo(bx+8*s,by-6*s);x.stroke();}}}
   // 兩格
   const slot=(p,n,k,isBad)=>{const r=NB.sR*s;
     if(isBad){const X=p.x+sh;x.fillStyle='#fff0f0';x.beginPath();x.arc(X,p.y,r,0,TAU);x.fill();x.lineWidth=4*s;x.strokeStyle=RED;x.stroke();
-      x.fillStyle=RED;x.font=`900 ${(n>=10?27:32)*s}px ${NUMF}`;x.fillText(String(n),X,p.y+2*s);
+      x.fillStyle=RED;x.font=`900 ${(n>=10?32:38)*s}px ${NUMF}`;x.fillText(String(n),X,p.y+2*s);
       const bx=X+r*.78,by=p.y-r*.78;x.fillStyle=RED;x.beginPath();x.arc(bx,by,11*s,0,TAU);x.fill();x.strokeStyle='#fff';x.lineWidth=3.2*s;x.beginPath();x.moveTo(bx-4.5*s,by-4.5*s);x.lineTo(bx+4.5*s,by+4.5*s);x.moveTo(bx+4.5*s,by-4.5*s);x.lineTo(bx-4.5*s,by+4.5*s);x.stroke();return;}
     if(!n||k<=0){x.fillStyle='rgba(31,47,92,.05)';x.beginPath();x.arc(p.x,p.y,r,0,TAU);x.fill();x.setLineDash([6*s,5*s]);x.lineWidth=3.5*s;x.strokeStyle=GRY;x.stroke();x.setLineDash([]);
-      x.fillStyle=GRY;x.font=`900 ${28*s}px ${NUMF}`;x.fillText('?',p.x,p.y+2*s);return;}
-    const q=easeOB(Math.min(1,k));x.fillStyle=NCOL[n];x.beginPath();x.arc(p.x,p.y,r*q,0,TAU);x.fill();x.lineWidth=3.5*s;x.strokeStyle='#fff';x.stroke();
-    x.fillStyle='#fff';x.font=`900 ${(n>=10?28:34)*s*q}px ${NUMF}`;x.fillText(String(n),p.x,p.y+2*s);};
+      x.fillStyle=GRY;x.font=`900 ${34*s}px ${NUMF}`;x.fillText('?',p.x,p.y+2*s);return;}
+    const q=Math.max(.05,easeOB(Math.min(1,k)));x.fillStyle=NCOL[n];x.beginPath();x.arc(p.x,p.y,r*q,0,TAU);x.fill();x.lineWidth=3.5*s;x.strokeStyle='#fff';x.stroke();
+    x.fillStyle='#fff';x.font=`900 ${(n>=10?33:40)*s*q}px ${NUMF}`;x.fillText(String(n),p.x,p.y+2*s);};
   if(bad&&bad.kind==='big')slot(sa,bad.n,1,true);else slot(sa,N.a,N.fa,false);
   if(bad&&bad.kind==='sum')slot(sb,bad.n,1,true);else slot(sb,N.b,N.fb,false);
   // 十格圓點（啱數＝題目個數；第一碟、第二碟用佢哋嘅顏色；未夠嘅係空圈）；題目大過十就左右兩組十格（細粒少少）；答錯嗰陣換做一條算式
-  if(bad&&bad.kind==='sum'){x.fillStyle=RED;x.font=`900 ${23*s}px ${NUMF}`;x.fillText(`${N.a} + ${bad.n} = ${N.a+bad.n}`,cx,(NB.dY+9)*s);}
-  else{const a=N.fa>0?N.a:0,b=N.fb>0?N.b:0,y0=NB.dY*s,two=N.T>10,cnt=two?20:10,dc=(two?17:NB.dC)*s,dr=(two?6.5:NB.dR)*s,
+  if(bad&&bad.kind==='sum'){x.fillStyle=RED;x.font=`900 ${28*s}px ${NUMF}`;x.fillText(`${N.a} + ${bad.n} = ${N.a+bad.n}`,cx,(NB.dY+10)*s);}
+  else{const a=N.fa>0?N.a:0,b=N.fb>0?N.b:0,y0=NB.dY*s,two=N.T>10,cnt=two?20:10,dc=(two?18:NB.dC)*s,dr=(two?7:NB.dR)*s,
       gap=16*s,fw=4*dc+2*dr,x0=two?cx-(2*fw+gap)/2+dr:cx-2*dc;
     for(let i=0;i<cnt;i++){const j=i%10,px=x0+Math.floor(i/10)*(fw+gap)+(j%5)*dc,py=y0+Math.floor(j/5)*dc;x.beginPath();x.arc(px,py,dr,0,TAU);
       if(i>=N.T){x.fillStyle='#eef0f5';x.fill();continue;}
