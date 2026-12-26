@@ -2,8 +2,8 @@
 <html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="29">
-<meta name="game-size" content="000024215494">
+<meta name="game-version" content="30">
+<meta name="game-size" content="000024222898">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -289,7 +289,8 @@ button{font-family:inherit;color:inherit;touch-action:manipulation;cursor:pointe
 // ver27（2026-12-23）綠巨人大冒險 ver6：畫面全部重做（圓潤玩具風主角同怪獸、新光影、12 關佈景同地圖）；封面卡換新相
 // ver28（2026-12-24）英雄賽車 ver8：三條賽道畫面全部重砌（晴天海港城市、紅岩峽谷、雪山木屋同冰湖；觀眾、廣告板、彩旗、熱氣球、摩天輪、纜車）；封面卡換新相
 // ver29（2026-12-24）英雄賽車 ver9：五架英雄車由頭設計過（越野卡車、肌肉車、超跑、復古開篷跑車、噴射超跑；真輪圈、車燈、擋風玻璃）；封面卡換新相
-const VERSION=29;
+// ver30（2026-12-26）所有遊戲問問題換咗把聲：用 THS「30 秒課題動畫」旁白「阿晴」（預先錄好放喺 voice.bin，冇網都有）；英文題同其他旁白照用部機把聲
+const VERSION=30;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const URLP=new URLSearchParams(location.search);
@@ -307,10 +308,71 @@ const SFX={pop(){tone(420,900,0,.14,.16);},ding(){tone(1320,0,0,.5,.09);tone(198
   sparkle(){[1046,1318,1568,2093].forEach((f,i)=>tone(f,0,i*.07,.35,.07));}};
 function play(n){try{if(SFX[n])SFX[n]();}catch(e){}}
 
+/* ---------- ver30 題目旁白「阿晴」（同 THS「30 秒課題動畫」同一把聲）：預先錄好，唔使上網 ---------- */
+// 錄音包 voice.bin（同 index.html 放埋一齊；錄音方法見 voice/說明.md）：頭 8 個 byte＝'KVX1'＋目錄長度，跟住 JSON 目錄，之後係一段段 AAC
+//   目錄 m：遊戲讀嘅字 → 錄音段（加減數係幾段駁埋）；l：每段幾多 byte
+// 遊戲照舊用 parent.speechSynthesis 讀嘢；呢度換咗做 VOX：句子有錄音就播錄音，冇（英文、其他旁白、錄音包未落到）就交返部機把聲（善怡）
+// 兩種聲排同一條隊，唔會撞埋；start／end／error 事件照樣有，遊戲唔使改
+const VOICE_H='1a3bf5b0a61a',RTTS='speechSynthesis' in window?window.speechSynthesis:null;
+const VX={man:null,blob:null,off:null,q:[],cur:null,tok:0,sys:new Set(),sysT:0,buf:new Map(),pumpT:0,sessT:0,played:0,miss:[]};
+const vxFix=s=>String(s).replace(/(?<![校家成生班組部隊市社首])長(?![大成高出輩官])/g,'場').trim();   // 同遊戲嘅 zhSayFix 一樣
+function vxFire(u,type){let e;try{e=type==='error'?new SpeechSynthesisErrorEvent('error',{utterance:u,error:'canceled'}):new SpeechSynthesisEvent(type,{utterance:u});}catch(_){e=new Event(type);}
+  try{u.dispatchEvent(e);}catch(_){}}
+const vxIds=u=>VX.man&&u&&u.volume!==0&&/^(zh|yue)/i.test(u.lang||'')?VX.man[vxFix(u.text)]||null:null;
+// 一段錄音 → AudioBuffer（留住最近用過嘅 48 段）；頭尾靜位喺度量（唔同瀏覽器解 AAC，頭嗰段靜位長短唔同）
+function vxBuf(i){let p=VX.buf.get(i);if(p){VX.buf.delete(i);VX.buf.set(i,p);return p;}
+  p=(async()=>{const a=await VX.blob.slice(VX.off[i],VX.off[i+1]).arrayBuffer(),b=await new Promise((ok,bad)=>{const r=AC.decodeAudioData(a,ok,bad);if(r&&r.catch)r.catch(bad);});
+    const d=b.getChannelData(0),sr=b.sampleRate;let s=0,e=d.length-1;while(s<e&&Math.abs(d[s])<.006)s++;while(e>s&&Math.abs(d[e])<.004)e--;
+    return{b,s:Math.max(0,s/sr-.03),e:Math.min(b.duration,e/sr+.05)};})();
+  VX.buf.set(i,p);p.catch(()=>VX.buf.delete(i));if(VX.buf.size>48)VX.buf.delete(VX.buf.keys().next().value);return p;}
+const vxSys=()=>{if(!RTTS||!VX.sys.size)return false;if(RTTS.speaking||RTTS.pending||performance.now()-VX.sysT<250)return true;VX.sys.clear();return false;};
+function vxReal(it){const u=it.u;if(!RTTS){setTimeout(()=>vxFire(u,'error'),0);return;}
+  const fin=()=>{VX.sys.delete(u);u.removeEventListener('end',fin);u.removeEventListener('error',fin);vxPump();};u.addEventListener('end',fin);u.addEventListener('error',fin);
+  VX.sys.add(u);VX.sysT=performance.now();RTTS.speak(u);}
+function vxPump(){clearTimeout(VX.pumpT);
+  while(VX.q.length&&!VX.cur){const h=VX.q[0];if(h.ids&&vxSys())break;VX.q.shift();if(h.ids)vxPlay(h);else vxReal(h);}
+  if(VX.q.length)VX.pumpT=setTimeout(vxPump,120);}
+// iPad 靜音模式：封面同部分遊戲用 ambient（靜音就冇聲效），但係部機讀嘢照出聲；所以播旁白嗰陣轉 playback，講完轉返
+function vxSess(on){const S=navigator.audioSession;if(!S)return;clearTimeout(VX.sessT);
+  try{if(on){if(S.type!=='playback')S.type='playback';}else VX.sessT=setTimeout(()=>{try{S.type='ambient';}catch(e){}},1500);}catch(e){}}
+async function vxPlay(it){VX.cur=it;const tok=VX.tok,live=()=>tok===VX.tok&&VX.cur===it,done=()=>{if(!live())return;VX.cur=null;clearTimeout(it.t);vxSess(false);vxFire(it.u,'end');vxPump();};
+  try{if(!AC)throw 0;vxSess(true);const P=Promise.all(it.ids.map(vxBuf));
+    if(AC.state!=='running'){try{AC.resume().catch(()=>{});}catch(e){}for(let k=0;k<12&&AC.state!=='running';k++)await sleep(40);if(AC.state!=='running')throw 0;}
+    const B=await P;if(!live())return;
+    const g=AC.createGain();g.gain.value=1.15*(it.u.volume>=0?it.u.volume:1);g.connect(AC.destination);it.g=g;it.n=[];let t=AC.currentTime+.02;const t0=t;
+    B.forEach((c,k)=>{const n=AC.createBufferSource();n.buffer=c.b;n.connect(g);n.start(t,c.s,c.e-c.s);t+=c.e-c.s+(k<B.length-1?.06:0);it.n.push(n);});
+    VX.played++;vxFire(it.u,'start');it.n[it.n.length-1].onended=done;it.t=setTimeout(done,(t-t0)*1000+700);}
+  catch(e){if(!live())return;VX.cur=null;vxSess(false);vxReal(it);}}   // 播唔到（未撳過畫面、解碼唔到）：用返部機把聲
+const VOX={
+  speak(u){const it={u,ids:vxIds(u)};
+    if(!VX.cur&&!VX.q.length&&(!it.ids||!vxSys())){if(it.ids)vxPlay(it);else vxReal(it);return;}
+    if(it.ids&&AC)it.ids.forEach(i=>vxBuf(i).catch(()=>{}));VX.q.push(it);vxPump();},
+  cancel(){const c=VX.cur,L=VX.q.splice(0);VX.tok++;VX.cur=null;clearTimeout(VX.pumpT);
+    if(c){L.unshift(c);clearTimeout(c.t);vxSess(false);if(c.g){const g=c.g,N=c.n;try{g.gain.setTargetAtTime(0,AC.currentTime,.012);}catch(e){}setTimeout(()=>{for(const n of N){n.onended=null;try{n.stop();}catch(e){}}try{g.disconnect();}catch(e){}},70);}}
+    VX.sys.clear();if(RTTS&&(RTTS.speaking||RTTS.pending))RTTS.cancel();
+    for(const i of L)setTimeout(()=>vxFire(i.u,'error'),0);},
+  pause(){if(RTTS)RTTS.pause();},resume(){if(RTTS)RTTS.resume();},getVoices(){return RTTS?RTTS.getVoices():[];},
+  get speaking(){return !!VX.cur||!!(RTTS&&RTTS.speaking);},get pending(){return VX.q.length>0||!!(RTTS&&RTTS.pending);},get paused(){return !!(RTTS&&RTTS.paused);},
+  addEventListener(...a){if(RTTS&&RTTS.addEventListener)RTTS.addEventListener(...a);},removeEventListener(...a){if(RTTS&&RTTS.removeEventListener)RTTS.removeEventListener(...a);},
+  get onvoiceschanged(){return RTTS&&RTTS.onvoiceschanged;},set onvoiceschanged(f){if(RTTS)RTTS.onvoiceschanged=f;}};
+if(RTTS)try{Object.defineProperty(window,'speechSynthesis',{value:VOX,configurable:true});}catch(e){console.error(e);}
+// 錄音包：離線快取有就用，冇就上網攞（背景落，未落完之前用住部機把聲）；落完放入離線快取，之後冇網都有
+async function vxOpen(b){const h=new DataView(await b.slice(0,8).arrayBuffer());if(h.getUint32(0)!==0x4b565831)throw new Error('錄音包格式唔啱');
+  const n=h.getUint32(4),J=JSON.parse(await b.slice(8,8+n).text()),off=[8+n];for(const l of J.l)off.push(off[off.length-1]+l);if(off[off.length-1]!==b.size)throw new Error('錄音包未落完');
+  VX.off=off;VX.blob=b;VX.man=J.m;}
+async function vxLoad(){if(!VOICE_H||VX.man||VX.loading||!/^https?:$/.test(location.protocol))return;VX.loading=true;
+  const url=new URL('./voice.bin?h='+VOICE_H,location.href).href,pre=url.split('?')[0];let c=null;
+  try{try{c=window.caches?await caches.open('kidsgame-offline-v1'):null;const r=c&&await c.match(url);if(r){await vxOpen(await r.blob());return;}}catch(e){}
+    const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);const b=await r.blob();await vxOpen(b);
+    if(c)try{for(const k of await c.keys())if(k.url.startsWith(pre)&&k.url!==url)await c.delete(k);await c.put(url,new Response(b,{headers:{'content-type':'application/octet-stream'}}));}catch(e){}}
+  catch(e){console.warn('錄音包',e&&e.message);}finally{VX.loading=false;}}
+addEventListener('load',()=>setTimeout(vxLoad,300));addEventListener('online',vxLoad);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)vxLoad();});
+
 /* ---------- 廣東話旁白：封面歡迎、逐款讀出遊戲名、撳卡讀遊戲名、返封面再問 ---------- */
 // iPad／iPhone（同 Chrome）要手指撳落嗰一刻叫過讀嘢先肯出聲：一開封面讀唔到嘅歡迎詞，第一下撳畫面（唔係撳卡）就再讀；撳卡就即刻讀遊戲名
 // 合輯入面啲遊戲（iframe）都用呢個語音（parent.speechSynthesis）：撳卡嗰下已經叫醒咗，入到遊戲即刻有聲；大家排同一條隊，唔會兩把聲撞埋
-const TTS='speechSynthesis' in window?window.speechSynthesis:null;let VOICES=[],HKV;
+const TTS=RTTS?VOX:null;let VOICES=[],HKV;
 function loadVoices(){if(TTS){VOICES=TTS.getVoices();HKV=undefined;}}
 loadVoices();if(TTS){if(TTS.addEventListener)TTS.addEventListener('voiceschanged',loadVoices);else TTS.onvoiceschanged=loadVoices;}
 const BAD_V=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|fred|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
@@ -451,7 +513,7 @@ function openFrame(cur,btn){HUBS.screen='game';HUBS.busy=true;
   btn.classList.remove('go');void btn.offsetWidth;btn.classList.add('go');
   setTimeout(()=>{cur.el.classList.add('on');try{cur.el.focus();}catch(e){}},110);
   setTimeout(()=>{btn.classList.remove('go');HUBS.busy=false;if(HUBS.screen==='game')$('#cover').classList.add('away');
-    try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}},480);}
+    try{if(AC&&AC.state==='running'&&!VX.man)AC.suspend();}catch(e){}},480);}   // ver30：題目旁白都用呢個 AC，有錄音包就唔好停
 // 遊戲話想返封面：淡出遊戲，淡出完先叫佢停（玩具喺淡出期間照郁，唔會跳）
 function hubHome(){const cur=HUBS.cur;if(!cur||HUBS.screen!=='game')return;HUBS.screen='leaving';stageBack(false);
   $('#cover').classList.remove('away');cur.el.classList.remove('on');try{cur.el.blur();window.focus();}catch(e){}
